@@ -4680,11 +4680,11 @@ footer {
   width: 100%;
   max-width: 720px;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(20, 20, 26, 0.85) 50%, rgba(10, 10, 14, 0.95) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 20, 26, 0.82) 50%, rgba(10, 10, 14, 0.95) 100%);
+  border: none !important;
   backdrop-filter: blur(40px) saturate(200%);
   -webkit-backdrop-filter: blur(40px) saturate(200%);
-  box-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.85);
   padding: clamp(24px, 4vw, 40px);
   box-sizing: border-box;
 }
@@ -4856,19 +4856,21 @@ footer {
 }
 
 .evoluir-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  border: none !important;
   border-radius: 20px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .evoluir-card:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  border: none !important;
   transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 .evoluir-card-image-wrap {
@@ -4942,9 +4944,10 @@ footer {
   gap: 40px;
   padding: clamp(32px, 5vw, 56px);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(14, 14, 18, 0.6) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none !important;
   border-radius: 24px;
   align-items: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
 
 .evoluir-privilege-title {
@@ -4994,7 +4997,7 @@ footer {
 
 .evoluir-countdown-box {
   background: #09090b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none !important;
   border-radius: 18px;
   padding: 30px;
   display: flex;
@@ -5102,6 +5105,10 @@ footer {
 
 /* Responsive */
 @media (max-width: 860px) {
+  .evoluir-desktop-only {
+    display: none !important;
+  }
+
   .evoluir-grid-3 {
     grid-template-columns: 1fr;
     max-width: 480px;
