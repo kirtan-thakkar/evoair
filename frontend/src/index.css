@@ -5051,18 +5051,31 @@ footer {
 
 .evoluir-flow-nav {
   position: fixed !important;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: rgba(6, 6, 8, 0.75) !important;
-  backdrop-filter: blur(28px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 16px clamp(16px, 4vw, 40px) !important;
+  top: 20px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  right: auto !important;
+  width: calc(100% - 40px) !important;
+  max-width: 680px !important;
+  z-index: 100 !important;
+  background: rgba(16, 16, 22, 0.72) !important;
+  backdrop-filter: blur(32px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 9999px !important;
+  padding: 10px 18px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+@media (max-width: 768px) {
+  .evoluir-flow-nav {
+    top: 14px !important;
+    width: calc(100% - 24px) !important;
+    padding: 8px 14px !important;
+  }
 }
 
 .evoluir-step-dots {
@@ -5122,7 +5135,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 120px 20px 140px;
+  padding: 100px 20px 100px;
   box-sizing: border-box;
 }
 
