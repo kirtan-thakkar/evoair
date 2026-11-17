@@ -53,28 +53,57 @@ export default function EvoluirLanding() {
   }, [step]);
 
   const { register, user } = useAuth();
-  const STEP_DURATION_MS = 6000;
+  const STEP_DURATION_MS = 11000; // 11s (5s longer for readability)
+  const elapsedRef = useRef(0);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setProgress(0);
+    elapsedRef.current = 0;
   }, [step]);
 
-  // Auto-advancing progress bar for steps 0, 1, 2
+  // Auto-advancing progress bar for steps 0, 1, 2 with "99% trick" easing
   useEffect(() => {
     if (step >= 3 || isPaused) return;
 
-    const intervalTime = 50;
-    const increment = (intervalTime / STEP_DURATION_MS) * 100;
+    const intervalTime = 40;
+    let lastTime = Date.now();
 
     const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev + increment >= 100) {
-          setStep((curr) => (curr < 3 ? curr + 1 : curr));
-          return 0;
-        }
-        return prev + increment;
-      });
+      const now = Date.now();
+      const delta = now - lastTime;
+      lastTime = now;
+
+      elapsedRef.current += delta;
+      const t = Math.min(1, elapsedRef.current / STEP_DURATION_MS);
+
+      // "99% trick" non-linear curve:
+      // - Rapid burst to 50% in first ~3s for quick feedback
+      // - Steady glide from 50% to 88%
+      // - Asymptotic slowdown / linger near 98-99%
+      // - Final completion to 100% right as it transitions
+      let p;
+      if (t <= 0.28) {
+        const u = t / 0.28;
+        p = 50 * (1 - Math.pow(1 - u, 2));
+      } else if (t <= 0.75) {
+        const u = (t - 0.28) / (0.75 - 0.28);
+        p = 50 + 38 * Math.pow(u, 0.85);
+      } else if (t <= 0.95) {
+        const u = (t - 0.75) / (0.95 - 0.75);
+        p = 88 + 10.5 * (1 - Math.pow(1 - u, 2));
+      } else {
+        const u = (t - 0.95) / 0.05;
+        p = 98.5 + 1.5 * u;
+      }
+
+      if (t >= 1) {
+        setProgress(100);
+        setStep((curr) => (curr < 3 ? curr + 1 : curr));
+        elapsedRef.current = 0;
+      } else {
+        setProgress(p);
+      }
     }, intervalTime);
 
     return () => clearInterval(timer);
@@ -82,12 +111,16 @@ export default function EvoluirLanding() {
 
   const handleNext = () => {
     if (step < 3) {
+      elapsedRef.current = 0;
+      setProgress(0);
       setStep((prev) => prev + 1);
     }
   };
 
   const handlePrev = () => {
     if (step > 0) {
+      elapsedRef.current = 0;
+      setProgress(0);
       setStep((prev) => prev - 1);
     }
   };
