@@ -99,7 +99,7 @@ export default function EvoluirLanding() {
               <div className="evoluir-cta-text">
                 <span className="evoluir-cta-tag">Pre-Order Tier 01</span>
                 <h3>Join the Private Waitlist</h3>
-                <p>Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery, priority refills, and private concierge setup.</p>
+                <p>Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery and custom personalization.</p>
                 <div className="evoluir-hero-benefits">
                   <div className="evoluir-benefit-pill">
                     <span className="evoluir-benefit-dot">✦</span>
@@ -107,15 +107,7 @@ export default function EvoluirLanding() {
                   </div>
                   <div className="evoluir-benefit-pill">
                     <span className="evoluir-benefit-dot">✦</span>
-                    <span>2 Complimentary Signature Fills</span>
-                  </div>
-                  <div className="evoluir-benefit-pill">
-                    <span className="evoluir-benefit-dot">✦</span>
                     <span>Bespoke Monogram Engraving</span>
-                  </div>
-                  <div className="evoluir-benefit-pill">
-                    <span className="evoluir-benefit-dot">✦</span>
-                    <span>Lifetime Concierge & Priority Refills</span>
                   </div>
                 </div>
               </div>
