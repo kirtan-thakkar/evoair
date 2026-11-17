@@ -38,7 +38,7 @@ export default function EvoluirLanding() {
       if (innerRef.current) {
         const rect = innerRef.current.getBoundingClientRect();
         if (rect.width > 0) {
-          setPillWidth(Math.ceil(rect.width) + 2); // 2px for border
+          setPillWidth(Math.ceil(rect.width));
         }
       }
     };

@@ -5061,7 +5061,9 @@ footer {
   background: rgba(16, 16, 22, 0.72) !important;
   backdrop-filter: blur(32px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
+  border-bottom: none !important;
+  outline: none !important;
   border-radius: 9999px !important;
   padding: 10px 18px !important;
   display: flex !important;
@@ -5075,6 +5077,9 @@ footer {
     top: 14px !important;
     width: calc(100% - 24px) !important;
     padding: 8px 14px !important;
+    border: none !important;
+    border-bottom: none !important;
+    outline: none !important;
   }
 }
 
@@ -5521,7 +5526,8 @@ footer.evoluir-flow-controller,
   background: rgba(16, 16, 22, 0.72);
   backdrop-filter: blur(32px) saturate(190%);
   -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none !important;
+  outline: none !important;
   box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.4);
   max-width: 90vw;
   box-sizing: border-box;
@@ -5795,7 +5801,8 @@ footer.evoluir-flow-controller,
     background: rgba(16, 16, 22, 0.76);
     backdrop-filter: blur(32px) saturate(190%);
     -webkit-backdrop-filter: blur(32px) saturate(190%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: none !important;
+    outline: none !important;
     box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.85);
   }
 
@@ -5870,6 +5877,8 @@ footer.evoluir-flow-controller,
   .evoluir-controller-pill {
     max-width: calc(100vw - 16px);
     padding: 0;
+    border: none !important;
+    outline: none !important;
   }
 
   .evoluir-pill-inner {
