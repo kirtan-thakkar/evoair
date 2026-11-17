@@ -201,7 +201,7 @@ export default function EvoluirLanding() {
                 </span>
               </h1>
               <p className="evoluir-flow-desc motion-stagger-3">
-                The world’s first cordless, micro-aerodynamic compressor sculpted from aerospace-grade titanium. Calibrated to deliver flawless mist at a touch.
+                Our flagship cordless airbrush device. Using patented micro-mist technology to atomize makeup into a weightless, flawless finish.
               </p>
             </div>
           </section>
