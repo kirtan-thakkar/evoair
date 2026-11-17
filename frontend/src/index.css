@@ -5562,9 +5562,42 @@ footer {
   padding: 8px 16px;
 }
 
+@media (max-width: 768px) {
+  .evoluir-slide-container {
+    padding: 100px 16px 120px;
+  }
+
+  .evoluir-flow-controller {
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    padding: 0 16px;
+  }
+
+  .evoluir-controller-pill {
+    width: auto;
+    max-width: calc(100vw - 32px);
+    margin: 0 auto;
+    border-radius: 9999px;
+    padding: 6px 10px 6px 14px;
+    gap: 10px;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(24, 24, 32, 0.92) 40%, rgba(10, 10, 14, 0.96) 100%);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  }
+
+  .evoluir-ctrl-done-text {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 480px) {
   .evoluir-controller-pill {
-    width: calc(100% - 24px);
-    justify-content: space-between;
+    width: auto;
+    max-width: calc(100vw - 32px);
+    justify-content: center;
   }
 }
