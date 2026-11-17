@@ -1,45 +1,93 @@
 // frontend/src/components/EvoluirLanding.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import newLogo from '../assets/new-logo.png';
 import evoairRender from '../assets/evoair-render.png';
 import revealVideo from '../assets/reveal-video.mp4';
-import girlDither from '../assets/girl dither.jpg';
-import texture1 from '../assets/texture1.png';
-import ShinyText from './ShinyText';
+import airflowSprayVideo from '../assets/airflow-spray.mp4';
+import portrait1 from '../assets/portrait1.png';
 import MagneticButton from './MagneticButton';
-import { AuthModal, AuthNavButton } from './AuthModal';
+import { AuthNavButton } from './AuthModal';
+import { useAuth } from '../context/AuthContext';
 import { getAppUrl, navigateBack } from '../utils/navigation';
 
 export default function EvoluirLanding() {
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('register');
-  const [submittedWaitlist, setSubmittedWaitlist] = useState(false);
-  const [quickEmail, setQuickEmail] = useState('');
+  // Step sequence: 0 = Welcome to Evoluir, 1 = This is Evo-Air, 2 = The Future of Foundation, 3 = Sign Up
+  const [step, setStep] = useState(0);
 
-  const openSignUp = () => {
-    setAuthMode('register');
-    setIsAuthOpen(true);
+  // Sign up form state
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [joinedSuccess, setJoinedSuccess] = useState(false);
+
+  const { register, user } = useAuth();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
+
+  const handleNext = () => {
+    if (step < 3) {
+      setStep((prev) => prev + 1);
+    }
   };
 
-  const handleQuickWaitlist = (e) => {
+  const handlePrev = () => {
+    if (step > 0) {
+      setStep((prev) => prev - 1);
+    }
+  };
+
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
-    if (!quickEmail.trim()) return;
-    openSignUp();
+    setErrorMsg('');
+
+    const cleanPhone = phone.replace(/\D/g, '').slice(0, 10);
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210)');
+      return;
+    }
+    if (password.length < 8) {
+      setErrorMsg('Password must be at least 8 characters');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        phone: cleanPhone,
+      });
+      setJoinedSuccess(true);
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to join waitlist. Please check your credentials.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="evoluir-page">
-      {/* 1. Fixed Top Luxury Navigation */}
-      <nav className="ck-nav evoluir-nav">
+    <div className="evoluir-flow-page">
+      {/* 1. Header Navigation */}
+      <nav className="ck-nav evoluir-flow-nav">
         <div className="ck-nav-left">
           <a
             href={getAppUrl()}
             onClick={(e) => {
               e.preventDefault();
-              navigateBack('/');
+              if (step > 0) {
+                handlePrev();
+              } else {
+                navigateBack('/');
+              }
             }}
             className="ck-back-btn"
-            aria-label="Back to home"
+            aria-label="Back"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="19" y1="12" x2="5" y2="12" />
@@ -49,126 +97,276 @@ export default function EvoluirLanding() {
           <a href={getAppUrl()} className="nav-logo" aria-label="Evoluir Home">
             <img src={newLogo} alt="Evoluir Butterfly Logo" className="nav-logo-img" />
           </a>
-          <span className="evoluir-badge">Private Allocation · Batch 01</span>
         </div>
 
-        <div className="ck-nav-right evoluir-nav-right">
-          <MagneticButton
-            href={getAppUrl('products')}
-            className="nav-btn-browse evoluir-desktop-only"
-          >
-            Explore Hardware
-          </MagneticButton>
+        {/* Step Indicator dots in nav */}
+        <div className="evoluir-step-dots">
+          {[0, 1, 2, 3].map((idx) => (
+            <button
+              key={idx}
+              className={`evoluir-step-dot ${step === idx ? 'active' : ''} ${step > idx ? 'completed' : ''}`}
+              onClick={() => setStep(idx)}
+              aria-label={`Go to step ${idx + 1}`}
+            />
+          ))}
+        </div>
+
+        <div className="ck-nav-right">
           <AuthNavButton />
-          <MagneticButton
-            onClick={openSignUp}
-            className="evoluir-nav-cta evoluir-desktop-only"
-          >
-            Request Access
-          </MagneticButton>
         </div>
       </nav>
 
-      {/* 2. Hero Presentation */}
-      <section className="evoluir-hero-section">
-        {/* Atmospheric Video Background */}
-        <div className="evoluir-video-backdrop">
-          <video
-            src={revealVideo}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="evoluir-bg-video"
-          />
-          <div className="evoluir-video-overlay" />
-        </div>
+      {/* 2. Step Slides Container */}
+      <main className="evoluir-slide-container">
 
-        <div className="evoluir-hero-content">
-          <h1 className="evoluir-hero-title">
-            EVOLUIR
-          </h1>
-
-          <p className="evoluir-hero-subtitle">
-            The next paradigm in micro-mist atomization. Sculpted in precision aerospace-grade titanium, calibrated for imperceptible skin feel.
-          </p>
-
-          {/* Social Proof + Quick Action Bar */}
-          <div className="evoluir-cta-card">
-            <div className="evoluir-cta-inner">
-              <div className="evoluir-cta-text">
-                <span className="evoluir-cta-tag">Pre-Order Tier 01</span>
-                <h3>Join the Private Waitlist</h3>
-                <p>Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery and custom personalization.</p>
-                <div className="evoluir-hero-benefits">
-                  <span className="evoluir-benefit-line">Guaranteed Batch 01 Allocation</span>
-                  <span className="evoluir-benefit-sep">·</span>
-                  <span className="evoluir-benefit-line">Bespoke Monogram Engraving</span>
-                </div>
-              </div>
-
-              <form onSubmit={handleQuickWaitlist} className="evoluir-quick-form">
-                <input
-                  type="email"
-                  placeholder="Enter your email address"
-                  value={quickEmail}
-                  onChange={(e) => setQuickEmail(e.target.value)}
-                  className="evoluir-quick-input"
-                  required
-                />
-                <button type="submit" className="evoluir-primary-cta">
-                  <span>Sign Up for Access</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </button>
-              </form>
-
-              <div className="evoluir-social-metrics">
-                <div className="evoluir-metric-item">
-                  <strong>3,840+</strong>
-                  <span>Waitlist Inquiries</span>
-                </div>
-                <div className="evoluir-metric-divider" />
-                <div className="evoluir-metric-item">
-                  <strong>Batch 01</strong>
-                  <span>500 Serialized Units</span>
-                </div>
-                <div className="evoluir-metric-divider" />
-                <div className="evoluir-metric-item">
-                  <strong>Q1 2027</strong>
-                  <span>Worldwide Dispatch</span>
-                </div>
-              </div>
+        {/* STEP 0: Welcome to Evoluir */}
+        {step === 0 && (
+          <section className="evoluir-slide-card animate-fade-slide">
+            <div className="evoluir-slide-backdrop">
+              <video
+                src={revealVideo}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="evoluir-video-bg"
+              />
+              <div className="evoluir-slide-gradient-overlay" />
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 3. Minimal Editorial Footer */}
-      <footer className="evoluir-footer">
-        <div className="evoluir-footer-left">
-          <div className="footer-logo">Evoluir</div>
-          <p>© 2026 Evoluir Technologies Inc. All rights reserved.</p>
-        </div>
-        <div className="evoluir-footer-links">
-          <a href={getAppUrl('products')}>Explore Products</a>
-          <a href={getAppUrl('#technology')}>The Tech</a>
-          <button onClick={openSignUp} className="evoluir-text-btn">Join Waitlist</button>
+            <div className="evoluir-slide-body">
+              <span className="evoluir-flow-eyebrow">A NEW CHAPTER IN BEAUTY</span>
+              <h1 className="evoluir-flow-title">
+                WELCOME TO <br /> EVOLUIR
+              </h1>
+              <p className="evoluir-flow-desc">
+                Where high horology precision converges with clean dermatological science. A sanctuary of touchless perfection crafted for the modern visionary.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 1: This is Evo-Air */}
+        {step === 1 && (
+          <section className="evoluir-slide-card animate-fade-slide">
+            <div className="evoluir-slide-backdrop">
+              <div className="evoluir-hardware-glow" />
+              <div className="evoluir-slide-gradient-overlay" />
+            </div>
+
+            <div className="evoluir-slide-body">
+              <div className="evoluir-hardware-hero-visual">
+                <img src={evoairRender} alt="Evo-Air Hardware" className="evoluir-hardware-img" />
+              </div>
+              <span className="evoluir-flow-eyebrow">PRECISION HARDWARE</span>
+              <h1 className="evoluir-flow-title">
+                THIS IS <br /> EVOAIR
+              </h1>
+              <p className="evoluir-flow-desc">
+                The world’s first cordless, micro-aerodynamic compressor sculpted from aerospace-grade titanium. Calibrated to deliver flawless mist at a touch.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 2: The Future of Foundation */}
+        {step === 2 && (
+          <section className="evoluir-slide-card animate-fade-slide">
+            <div className="evoluir-slide-backdrop">
+              <video
+                src={airflowSprayVideo}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="evoluir-video-bg"
+                style={{ opacity: 0.28 }}
+              />
+              <div className="evoluir-slide-gradient-overlay" />
+            </div>
+
+            <div className="evoluir-slide-body">
+              <div className="evoluir-portrait-visual">
+                <img src={portrait1} alt="Flawless Skin" className="evoluir-portrait-img" />
+              </div>
+              <span className="evoluir-flow-eyebrow">MICRO-AEROSOL ATOMIZATION</span>
+              <h1 className="evoluir-flow-title">
+                THE FUTURE OF <br /> FOUNDATION APPLICATION
+              </h1>
+              <p className="evoluir-flow-desc">
+                No brushes, no sponges, zero friction. 0.3 micron micro-particles fuse seamlessly with skin keratin for an undetectable, second-skin luminous finish that lasts 18 hours.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 3: Exclusive Waitlist Sign Up */}
+        {step === 3 && (
+          <section className="evoluir-slide-card animate-fade-slide evoluir-signup-slide">
+            <div className="evoluir-slide-backdrop">
+              <video
+                src={revealVideo}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="evoluir-video-bg"
+                style={{ opacity: 0.22 }}
+              />
+              <div className="evoluir-slide-gradient-overlay" />
+            </div>
+
+            <div className="evoluir-slide-body evoluir-signup-body">
+              <span className="evoluir-flow-eyebrow">BATCH 01 PRIVILEGED ACCESS</span>
+              <h1 className="evoluir-flow-title" style={{ marginBottom: '8px' }}>
+                JOIN THE WAITLIST
+              </h1>
+
+              {joinedSuccess || user ? (
+                <div className="evoluir-success-box">
+                  <div className="evoluir-success-icon">✓</div>
+                  <h3>You're on the Founder Waitlist</h3>
+                  <p>
+                    Thank you, {user?.name || name || 'Founder'}. Your position in Batch 01 allocation is secured. We will notify you with your personalized pre-order concierge link prior to dispatch.
+                  </p>
+                  <div className="evoluir-hero-benefits" style={{ justifyContent: 'center', marginTop: '16px' }}>
+                    <span className="evoluir-benefit-line">Guaranteed Batch 01 Allocation</span>
+                    <span className="evoluir-benefit-sep">·</span>
+                    <span className="evoluir-benefit-line">Bespoke Monogram Engraving</span>
+                  </div>
+                  <MagneticButton href={getAppUrl('products')} className="btn-primary" style={{ marginTop: '24px' }}>
+                    Explore Hardware
+                  </MagneticButton>
+                </div>
+              ) : (
+                <div className="evoluir-flow-form-card">
+                  <p className="evoluir-form-lead">
+                    Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery and custom personalization.
+                  </p>
+
+                  <div className="evoluir-hero-benefits" style={{ justifyContent: 'center', marginBottom: '20px' }}>
+                    <span className="evoluir-benefit-line">Guaranteed Batch 01 Allocation</span>
+                    <span className="evoluir-benefit-sep">·</span>
+                    <span className="evoluir-benefit-line">Bespoke Monogram Engraving</span>
+                  </div>
+
+                  {errorMsg && (
+                    <div className="auth-modal-error">
+                      {errorMsg}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleRegisterSubmit} className="evoluir-stepped-form">
+                    <div className="auth-input-group">
+                      <label>Full Name</label>
+                      <input
+                        type="text"
+                        placeholder="Elena Vance"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                        disabled={submitting}
+                      />
+                    </div>
+
+                    <div className="auth-input-group">
+                      <label>Email Address</label>
+                      <input
+                        type="email"
+                        placeholder="elena@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        disabled={submitting}
+                      />
+                    </div>
+
+                    <div className="auth-input-group">
+                      <label>Mobile Number (India +91)</label>
+                      <div className="auth-phone-input-wrap">
+                        <span className="auth-phone-prefix">+91</span>
+                        <input
+                          type="tel"
+                          placeholder="9876543210"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                          required
+                          disabled={submitting}
+                          style={{ border: 'none', background: 'transparent' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="auth-input-group">
+                      <label>Password</label>
+                      <input
+                        type="password"
+                        placeholder="Minimum 8 characters"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        minLength={8}
+                        disabled={submitting}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="evoluir-flow-submit-btn"
+                      disabled={submitting}
+                    >
+                      <span>{submitting ? 'Securing Allocation...' : 'Complete Waitlist Registration'}</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* 3. Floating Bottom Pill Controller */}
+      <footer className="evoluir-flow-controller">
+        <div className="evoluir-controller-pill">
+          {step > 0 && (
+            <button
+              onClick={handlePrev}
+              className="evoluir-ctrl-back-btn"
+              aria-label="Previous page"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+            </button>
+          )}
+
+          <div className="evoluir-ctrl-step-text">
+            <span>{step + 1}</span> / <span>4</span>
+          </div>
+
+          {step < 3 ? (
+            <button
+              onClick={handleNext}
+              className="evoluir-ctrl-next-btn"
+            >
+              <span>{step === 0 ? 'This is Evoair' : step === 1 ? 'Future of Foundation' : 'Pre-Order Waitlist'}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          ) : (
+            <div className="evoluir-ctrl-done-text">
+              Final Step · Founder Access
+            </div>
+          )}
         </div>
       </footer>
-
-      {/* 6. Integrated Authentication / Sign Up Modal */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        initialMode={authMode}
-        onSuccess={() => {
-          setSubmittedWaitlist(true);
-          setIsAuthOpen(false);
-        }}
-      />
     </div>
   );
 }
