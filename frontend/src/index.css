@@ -5208,27 +5208,40 @@ footer {
   animation: motionScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
 }
 
+.evoluir-flow-title {
+  font-family: 'Tulpen One', cursive;
+  font-size: clamp(64px, 13vw, 120px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 0.95;
+  margin: 0 0 20px;
+  text-shadow: 0 20px 40px rgba(0, 0, 0, 0.9);
+}
+
 .motion-hero-text {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 0;
 }
 
 .motion-line {
   display: inline-flex;
   justify-content: center;
-  align-items: center;
-  gap: 0.28em;
+  align-items: baseline;
+  gap: 0.22em;
   flex-wrap: nowrap;
   overflow: visible;
-  line-height: 0.92;
+  line-height: 0.95;
 }
 
 .motion-word {
   display: inline-block;
   white-space: nowrap;
-  margin: 0 0.08em;
+  margin: 0;
   opacity: 0;
   transform: translateY(115%) rotateX(-25deg);
   transform-origin: bottom center;
@@ -5288,17 +5301,6 @@ footer {
   }
 }
 
-.evoluir-flow-title {
-  font-family: 'Tulpen One', cursive;
-  font-size: clamp(68px, 14vw, 130px);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #ffffff;
-  line-height: 0.9;
-  margin: 0 0 20px;
-  text-shadow: 0 20px 40px rgba(0, 0, 0, 0.9);
-}
 
 .evoluir-flow-desc {
   font-family: 'Satoshi-Variable', 'Satoshi', sans-serif;
