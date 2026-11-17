@@ -5372,7 +5372,7 @@ footer {
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.55);
   margin: 0 0 16px 0;
-  text-align: center;
+  text-align: left;
 }
 
 .evoluir-stepped-form {
