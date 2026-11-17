@@ -34,6 +34,7 @@ import CartNavButton from './components/CartIcon';
 import EvoFills from './components/EvoFills';
 import EvoBottles from './components/EvoBottles';
 import Checkout from './components/Checkout';
+import EvoluirLanding from './components/EvoluirLanding';
 import { AuthProvider } from './context/AuthContext';
 import { AuthNavButton } from './components/AuthModal';
 import { saveNavigationSource, scrollToTargetSection, navigateBack, getAppUrl } from './utils/navigation';
@@ -95,6 +96,19 @@ const resolveCurrentRoute = () => {
   }
   if (hash === '#checkout') {
     return 'checkout';
+  }
+  if (
+    path.endsWith('/evoluir') ||
+    path.endsWith('/evoluir.html') ||
+    path.endsWith('/evoluirr') ||
+    path.endsWith('/evoluirr.html') ||
+    path.endsWith('/waitlist') ||
+    path.endsWith('/waitlist.html') ||
+    hash.startsWith('#evoluir') ||
+    hash.startsWith('#evoluirr') ||
+    hash.startsWith('#waitlist')
+  ) {
+    return 'evoluir';
   }
   if (
     path.endsWith('/products') ||
@@ -442,6 +456,9 @@ const MainApp = () => {
   if (currentRoute === 'checkout') {
     return <Checkout />;
   }
+  if (currentRoute === 'evoluir') {
+    return <EvoluirLanding />;
+  }
   if (currentRoute === 'products' || currentRoute === 'evofills' || currentRoute === 'evobottles') {
     return <Products />;
   }
@@ -497,6 +514,17 @@ const MainApp = () => {
           </a>
 
           <div className="nav-actions-cluster">
+            <MagneticButton
+              href={getAppUrl('evoluir')}
+              className="nav-btn-browse"
+              style={{
+                background: 'rgba(242, 76, 39, 0.12)',
+                borderColor: 'rgba(242, 76, 39, 0.35)',
+                color: '#ff8066'
+              }}
+            >
+              Waitlist
+            </MagneticButton>
             <MagneticButton
               href={getAppUrl('products')}
               className="nav-btn-browse"
