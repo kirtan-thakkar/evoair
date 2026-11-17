@@ -159,11 +159,17 @@ export default function EvoluirLanding() {
             </div>
 
             <div className="evoluir-slide-body">
-              <span className="evoluir-flow-eyebrow">A NEW CHAPTER IN BEAUTY</span>
-              <h1 className="evoluir-flow-title">
-                WELCOME TO <br /> EVOLUIR
+              <span className="evoluir-flow-eyebrow motion-stagger-1">A NEW CHAPTER IN BEAUTY</span>
+              <h1 className="evoluir-flow-title motion-hero-text">
+                <span className="motion-line">
+                  <span className="motion-word" style={{ '--delay': '0.05s' }}>WELCOME</span>{' '}
+                  <span className="motion-word" style={{ '--delay': '0.12s' }}>TO</span>
+                </span>
+                <span className="motion-line">
+                  <span className="motion-word motion-glow" style={{ '--delay': '0.2s' }}>EVOLUIR</span>
+                </span>
               </h1>
-              <p className="evoluir-flow-desc">
+              <p className="evoluir-flow-desc motion-stagger-3">
                 Where high horology precision converges with clean dermatological science. A sanctuary of touchless perfection crafted for the modern visionary.
               </p>
             </div>
@@ -179,14 +185,20 @@ export default function EvoluirLanding() {
             </div>
 
             <div className="evoluir-slide-body">
-              <div className="evoluir-hardware-hero-visual">
+              <div className="evoluir-hardware-hero-visual motion-hero-visual">
                 <img src={evoairRender} alt="Evo-Air Hardware" className="evoluir-hardware-img" />
               </div>
-              <span className="evoluir-flow-eyebrow">PRECISION HARDWARE</span>
-              <h1 className="evoluir-flow-title">
-                THIS IS <br /> EVOAIR
+              <span className="evoluir-flow-eyebrow motion-stagger-1">PRECISION HARDWARE</span>
+              <h1 className="evoluir-flow-title motion-hero-text">
+                <span className="motion-line">
+                  <span className="motion-word" style={{ '--delay': '0.05s' }}>THIS</span>{' '}
+                  <span className="motion-word" style={{ '--delay': '0.12s' }}>IS</span>
+                </span>
+                <span className="motion-line">
+                  <span className="motion-word motion-glow" style={{ '--delay': '0.2s' }}>EVOAIR</span>
+                </span>
               </h1>
-              <p className="evoluir-flow-desc">
+              <p className="evoluir-flow-desc motion-stagger-3">
                 The world’s first cordless, micro-aerodynamic compressor sculpted from aerospace-grade titanium. Calibrated to deliver flawless mist at a touch.
               </p>
             </div>
@@ -210,14 +222,21 @@ export default function EvoluirLanding() {
             </div>
 
             <div className="evoluir-slide-body">
-              <div className="evoluir-portrait-visual">
+              <div className="evoluir-portrait-visual motion-hero-visual">
                 <img src={portrait1} alt="Flawless Skin" className="evoluir-portrait-img" />
               </div>
-              <span className="evoluir-flow-eyebrow">MICRO-AEROSOL ATOMIZATION</span>
-              <h1 className="evoluir-flow-title">
-                THE FUTURE OF <br /> FOUNDATION APPLICATION
+              <span className="evoluir-flow-eyebrow motion-stagger-1">MICRO-AEROSOL ATOMIZATION</span>
+              <h1 className="evoluir-flow-title motion-hero-text">
+                <span className="motion-line">
+                  <span className="motion-word" style={{ '--delay': '0.05s' }}>THE</span>{' '}
+                  <span className="motion-word" style={{ '--delay': '0.1s' }}>FUTURE</span>{' '}
+                  <span className="motion-word" style={{ '--delay': '0.15s' }}>OF</span>
+                </span>
+                <span className="motion-line">
+                  <span className="motion-word motion-glow" style={{ '--delay': '0.22s' }}>FOUNDATION</span>
+                </span>
               </h1>
-              <p className="evoluir-flow-desc">
+              <p className="evoluir-flow-desc motion-stagger-3">
                 No brushes, no sponges, zero friction. 0.3 micron micro-particles fuse seamlessly with skin keratin for an undetectable, second-skin luminous finish that lasts 18 hours.
               </p>
             </div>

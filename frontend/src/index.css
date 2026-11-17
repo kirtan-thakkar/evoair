@@ -5187,6 +5187,104 @@ footer {
   display: block;
 }
 
+/* Motion Typography & Staggered Reveal */
+.motion-stagger-1 {
+  opacity: 0;
+  animation: motionFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+}
+
+.motion-stagger-2 {
+  opacity: 0;
+  animation: motionFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+.motion-stagger-3 {
+  opacity: 0;
+  animation: motionFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+}
+
+.motion-hero-visual {
+  opacity: 0;
+  animation: motionScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.motion-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.motion-line {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow: hidden;
+  line-height: 0.92;
+}
+
+.motion-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(115%) rotateX(-25deg);
+  transform-origin: bottom center;
+  animation: motionWordReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+
+.motion-glow {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.2));
+  animation: motionWordReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards, subtleBreathing 4s ease-in-out infinite 0.9s;
+  animation-delay: var(--delay, 0s), 0.9s;
+}
+
+@keyframes motionWordReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(115%) rotateX(-25deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+@keyframes subtleBreathing {
+  0%, 100% {
+    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.15));
+  }
+  50% {
+    filter: drop-shadow(0 0 35px rgba(242, 76, 39, 0.35));
+  }
+}
+
+@keyframes motionFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motionScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .evoluir-flow-title {
   font-family: 'Tulpen One', cursive;
   font-size: clamp(68px, 14vw, 130px);
