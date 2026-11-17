@@ -77,23 +77,18 @@ export default function EvoluirLanding() {
       elapsedRef.current += delta;
       const t = Math.min(1, elapsedRef.current / STEP_DURATION_MS);
 
-      // "99% trick" non-linear curve:
-      // - Rapid burst to 50% in first ~3s for quick feedback
-      // - Steady glide from 50% to 88%
-      // - Asymptotic slowdown / linger near 98-99%
-      // - Final completion to 100% right as it transitions
+      // Linear steady progress across majority of time, decelerating only at the end
       let p;
-      if (t <= 0.28) {
-        const u = t / 0.28;
-        p = 50 * (1 - Math.pow(1 - u, 2));
-      } else if (t <= 0.75) {
-        const u = (t - 0.28) / (0.75 - 0.28);
-        p = 50 + 38 * Math.pow(u, 0.85);
-      } else if (t <= 0.95) {
-        const u = (t - 0.75) / (0.95 - 0.75);
-        p = 88 + 10.5 * (1 - Math.pow(1 - u, 2));
+      if (t <= 0.70) {
+        // Steady linear progress up to 75%
+        p = (t / 0.70) * 75;
+      } else if (t <= 0.96) {
+        // Smooth slowdown crawling from 75% to 98.5%
+        const u = (t - 0.70) / (0.96 - 0.70);
+        p = 75 + 23.5 * (1 - Math.pow(1 - u, 2));
       } else {
-        const u = (t - 0.95) / 0.05;
+        // Final completion to 100% right as step advances
+        const u = (t - 0.96) / 0.04;
         p = 98.5 + 1.5 * u;
       }
 
@@ -466,14 +461,6 @@ export default function EvoluirLanding() {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Progress bar track filling left-to-right */}
-          {step < 3 && (
-            <div
-              className="evoluir-ctrl-progress-fill"
-              style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-            />
-          )}
-
           <div ref={innerRef} className="evoluir-pill-inner">
             <button
               onClick={handlePrev}
@@ -496,6 +483,12 @@ export default function EvoluirLanding() {
                 onClick={handleNext}
                 className="evoluir-ctrl-next-btn"
               >
+                {/* Fluid glass loading bar inside the button */}
+                <div
+                  className="evoluir-btn-progress-fill"
+                  style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                />
+
                 <span key={`lbl-${step}`} className="evoluir-ctrl-btn-label">
                   {step === 0 ? 'This is Evoair' : step === 1 ? 'Future of Foundation' : 'Pre-Order Waitlist'}
                 </span>
