@@ -158,24 +158,6 @@ export default function EvoluirLanding() {
       {/* 1. Header Navigation */}
       <nav className="ck-nav evoluir-flow-nav">
         <div className="ck-nav-left">
-          <a
-            href={getAppUrl()}
-            onClick={(e) => {
-              e.preventDefault();
-              if (step > 0) {
-                handlePrev();
-              } else {
-                navigateBack('/');
-              }
-            }}
-            className="ck-back-btn"
-            aria-label="Back"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-          </a>
           <a href={getAppUrl()} className="nav-logo" aria-label="Evoluir Home">
             <img src={newLogo} alt="Evoluir Butterfly Logo" className="nav-logo-img" />
           </a>
