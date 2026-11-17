@@ -52,17 +52,17 @@ export default function EvoluirLanding() {
           <span className="evoluir-badge">Private Allocation · Batch 01</span>
         </div>
 
-        <div className="nav-right evoluir-nav-right">
+        <div className="ck-nav-right evoluir-nav-right">
           <MagneticButton
             href={getAppUrl('products')}
-            className="nav-btn-browse"
+            className="nav-btn-browse evoluir-desktop-only"
           >
             Explore Hardware
           </MagneticButton>
           <AuthNavButton />
           <MagneticButton
             onClick={openSignUp}
-            className="evoluir-nav-cta"
+            className="evoluir-nav-cta evoluir-desktop-only"
           >
             Request Access
           </MagneticButton>
@@ -85,11 +85,6 @@ export default function EvoluirLanding() {
         </div>
 
         <div className="evoluir-hero-content">
-          <div className="evoluir-pill-label">
-            <span className="evoluir-pulse-dot" />
-            <ShinyText text="EXCLUSIVE SOCIAL ACCESS · BATCH 01 ALLOCATION" speed={2.5} color="#a0a0a5" shineColor="#ffffff" spread={80} />
-          </div>
-
           <h1 className="evoluir-hero-title">
             EVOLUIR
           </h1>
