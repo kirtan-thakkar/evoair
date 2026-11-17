@@ -5219,13 +5219,16 @@ footer {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  overflow: hidden;
+  gap: 0.28em;
+  flex-wrap: nowrap;
+  overflow: visible;
   line-height: 0.92;
 }
 
 .motion-word {
   display: inline-block;
+  white-space: nowrap;
+  margin: 0 0.08em;
   opacity: 0;
   transform: translateY(115%) rotateX(-25deg);
   transform-origin: bottom center;
