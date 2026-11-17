@@ -4724,32 +4724,28 @@ footer {
   margin: 0;
 }
 
-/* Hero Benefits Pills Grid */
+/* Hero Benefits Minimal Line */
 .evoluir-hero-benefits {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
-  margin-top: 14px;
-}
-
-.evoluir-benefit-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  font-size: 11.5px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
-  letter-spacing: 0.01em;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
 }
 
-.evoluir-benefit-dot {
-  color: #f24c27;
-  font-size: 9px;
-  line-height: 1;
+.evoluir-benefit-line {
+  font-family: 'Satoshi-Variable', 'Satoshi', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.evoluir-benefit-sep {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 12px;
 }
 
 .evoluir-quick-form {
@@ -5009,13 +5005,13 @@ footer {
   }
 
   .evoluir-hero-benefits {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 
-  .evoluir-grid-3 {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-    margin: 0 auto;
+  .evoluir-benefit-sep {
+    display: none;
   }
 
   .evoluir-quick-form {

@@ -101,14 +101,9 @@ export default function EvoluirLanding() {
                 <h3>Join the Private Waitlist</h3>
                 <p>Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery and custom personalization.</p>
                 <div className="evoluir-hero-benefits">
-                  <div className="evoluir-benefit-pill">
-                    <span className="evoluir-benefit-dot">✦</span>
-                    <span>Guaranteed Batch 01 Allocation</span>
-                  </div>
-                  <div className="evoluir-benefit-pill">
-                    <span className="evoluir-benefit-dot">✦</span>
-                    <span>Bespoke Monogram Engraving</span>
-                  </div>
+                  <span className="evoluir-benefit-line">Guaranteed Batch 01 Allocation</span>
+                  <span className="evoluir-benefit-sep">·</span>
+                  <span className="evoluir-benefit-line">Bespoke Monogram Engraving</span>
                 </div>
               </div>
 
@@ -151,51 +146,7 @@ export default function EvoluirLanding() {
         </div>
       </section>
 
-      {/* 3. Hardware Showcase Grid */}
-      <section className="evoluir-features-section">
-        <div className="evoluir-grid-3">
-          {/* Card 1 */}
-          <div className="evoluir-card">
-            <div className="evoluir-card-image-wrap">
-              <img src={evoairRender} alt="Evo-Air Device" className="evoluir-card-img" />
-              <div className="evoluir-card-shine" />
-            </div>
-            <div className="evoluir-card-body">
-              <span className="evoluir-card-num">01 / ACOUSTICS</span>
-              <h4>Whisper Delivery</h4>
-              <p>Under 22 dB whisper-quiet ultrasonic propulsion gives you discrete, touchless application anywhere.</p>
-            </div>
-          </div>
-
-          {/* Card 2 */}
-          <div className="evoluir-card">
-            <div className="evoluir-card-image-wrap">
-              <img src={girlDither} alt="Skin Integration" className="evoluir-card-img evoluir-dither" />
-              <div className="evoluir-card-shine" />
-            </div>
-            <div className="evoluir-card-body">
-              <span className="evoluir-card-num">02 / FLUIDICS</span>
-              <h4>0.3 Micron Aerosol</h4>
-              <p>Engineered droplet dispersion penetrates the barrier with zero pooling, residue, or tacky finish.</p>
-            </div>
-          </div>
-
-          {/* Card 3 */}
-          <div className="evoluir-card">
-            <div className="evoluir-card-image-wrap">
-              <img src={texture1} alt="Materiality" className="evoluir-card-img" />
-              <div className="evoluir-card-shine" />
-            </div>
-            <div className="evoluir-card-body">
-              <span className="evoluir-card-num">03 / FINISH</span>
-              <h4>Grade 5 Titanium</h4>
-              <p>Dual-anodized monocoque chassis hand-finished in ultra-low reflection obsidian and starcast tints.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Minimal Editorial Footer */}
+      {/* 3. Minimal Editorial Footer */}
       <footer className="evoluir-footer">
         <div className="evoluir-footer-left">
           <div className="footer-logo">Evoluir</div>
