@@ -100,6 +100,24 @@ export default function EvoluirLanding() {
                 <span className="evoluir-cta-tag">Pre-Order Tier 01</span>
                 <h3>Join the Private Waitlist</h3>
                 <p>Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery, priority refills, and private concierge setup.</p>
+                <div className="evoluir-hero-benefits">
+                  <div className="evoluir-benefit-pill">
+                    <span className="evoluir-benefit-dot">✦</span>
+                    <span>Guaranteed Batch 01 Allocation</span>
+                  </div>
+                  <div className="evoluir-benefit-pill">
+                    <span className="evoluir-benefit-dot">✦</span>
+                    <span>2 Complimentary Signature Fills</span>
+                  </div>
+                  <div className="evoluir-benefit-pill">
+                    <span className="evoluir-benefit-dot">✦</span>
+                    <span>Bespoke Monogram Engraving</span>
+                  </div>
+                  <div className="evoluir-benefit-pill">
+                    <span className="evoluir-benefit-dot">✦</span>
+                    <span>Lifetime Concierge & Priority Refills</span>
+                  </div>
+                </div>
               </div>
 
               <form onSubmit={handleQuickWaitlist} className="evoluir-quick-form">
@@ -185,57 +203,7 @@ export default function EvoluirLanding() {
         </div>
       </section>
 
-      {/* 4. Pre-Order Privileges Banner */}
-      <section className="evoluir-privilege-section">
-        <div className="evoluir-privilege-card">
-          <div className="evoluir-privilege-left">
-            <span className="evoluir-section-eyebrow">Waitlist Privileges</span>
-            <h3 className="evoluir-privilege-title">Why Reserve Ahead?</h3>
-            <ul className="evoluir-privilege-list">
-              <li>
-                <div className="evoluir-bullet-icon">✓</div>
-                <div>
-                  <strong>Guaranteed Batch 01 Allocation:</strong> Direct access before open retail release.
-                </div>
-              </li>
-              <li>
-                <div className="evoluir-bullet-icon">✓</div>
-                <div>
-                  <strong>Complimentary Starter Fills:</strong> Includes 2 signature Evo-Fills formulated for immediate pairing.
-                </div>
-              </li>
-              <li>
-                <div className="evoluir-bullet-icon">✓</div>
-                <div>
-                  <strong>Bespoke Laser Engraving:</strong> Complimentary custom monogramming on the titanium collar.
-                </div>
-              </li>
-              <li>
-                <div className="evoluir-bullet-icon">✓</div>
-                <div>
-                  <strong>Lifetime VIP Concierge:</strong> Free express servicing and priority replacement cartridges.
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <div className="evoluir-privilege-right">
-            <div className="evoluir-countdown-box">
-              <span className="evoluir-countdown-tag">RESERVATION STATUS</span>
-              <div className="evoluir-tier-display">Batch 01 / 82% Reserved</div>
-              <div className="evoluir-progress-track">
-                <div className="evoluir-progress-fill" style={{ width: '82%' }} />
-              </div>
-              <p className="evoluir-countdown-note">Only 90 allocations remaining before registration shifts to Batch 02 waiting queues.</p>
-              <button onClick={openSignUp} className="evoluir-reserve-btn">
-                Lock in My Pre-Order Reservation
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Minimal Editorial Footer */}
+      {/* 4. Minimal Editorial Footer */}
       <footer className="evoluir-footer">
         <div className="evoluir-footer-left">
           <div className="footer-logo">Evoluir</div>
