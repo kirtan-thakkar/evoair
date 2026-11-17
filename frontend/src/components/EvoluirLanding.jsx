@@ -400,7 +400,7 @@ export default function EvoluirLanding() {
       </main>
 
       {/* 3. Floating Bottom Pill Controller */}
-      <footer className="evoluir-flow-controller">
+      <div className="evoluir-flow-controller" role="navigation" aria-label="Slide navigation">
         <div
           className="evoluir-controller-pill"
           onMouseEnter={() => setIsPaused(true)}
@@ -448,7 +448,7 @@ export default function EvoluirLanding() {
             </div>
           )}
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

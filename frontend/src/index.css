@@ -5489,6 +5489,8 @@ footer {
 }
 
 /* Floating Bottom Pill Controller */
+div.evoluir-flow-controller,
+footer.evoluir-flow-controller,
 .evoluir-flow-controller {
   position: fixed;
   bottom: max(24px, env(safe-area-inset-bottom, 24px));
@@ -5500,6 +5502,11 @@ footer {
   z-index: 1000;
   pointer-events: none;
   padding: 0 20px;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-top: none !important;
+  box-shadow: none !important;
 }
 
 .evoluir-controller-pill {
@@ -5647,9 +5654,16 @@ footer {
     padding: 95px 16px 110px;
   }
 
+  div.evoluir-flow-controller,
+  footer.evoluir-flow-controller,
   .evoluir-flow-controller {
     bottom: max(16px, env(safe-area-inset-bottom, 16px));
     padding: 0 12px;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-top: none !important;
+    box-shadow: none !important;
   }
 
   .evoluir-controller-pill {
@@ -5700,8 +5714,15 @@ footer {
 }
 
 @media (max-width: 480px) {
+  div.evoluir-flow-controller,
+  footer.evoluir-flow-controller,
   .evoluir-flow-controller {
     padding: 0 8px;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-top: none !important;
+    box-shadow: none !important;
   }
 
   .evoluir-controller-pill {
