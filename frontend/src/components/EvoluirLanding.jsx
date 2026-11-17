@@ -1,5 +1,5 @@
 // frontend/src/components/EvoluirLanding.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import newLogo from '../assets/new-logo.png';
 import evoairRender from '../assets/evoair-render.png';
 import revealVideo from '../assets/reveal-video.mp4';
@@ -13,6 +13,8 @@ import { getAppUrl, navigateBack } from '../utils/navigation';
 export default function EvoluirLanding() {
   // Step sequence: 0 = Welcome to Evoluir, 1 = This is Evo-Air, 2 = The Future of Foundation, 3 = Sign Up
   const [step, setStep] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   // Sign up form state
   const [name, setName] = useState('');
@@ -24,10 +26,32 @@ export default function EvoluirLanding() {
   const [joinedSuccess, setJoinedSuccess] = useState(false);
 
   const { register, user } = useAuth();
+  const STEP_DURATION_MS = 6000;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    setProgress(0);
   }, [step]);
+
+  // Auto-advancing progress bar for steps 0, 1, 2
+  useEffect(() => {
+    if (step >= 3 || isPaused) return;
+
+    const intervalTime = 50;
+    const increment = (intervalTime / STEP_DURATION_MS) * 100;
+
+    const timer = setInterval(() => {
+      setProgress((prev) => {
+        if (prev + increment >= 100) {
+          setStep((curr) => (curr < 3 ? curr + 1 : curr));
+          return 0;
+        }
+        return prev + increment;
+      });
+    }, intervalTime);
+
+    return () => clearInterval(timer);
+  }, [step, isPaused]);
 
   const handleNext = () => {
     if (step < 3) {
@@ -331,7 +355,19 @@ export default function EvoluirLanding() {
 
       {/* 3. Floating Bottom Pill Controller */}
       <footer className="evoluir-flow-controller">
-        <div className="evoluir-controller-pill">
+        <div
+          className="evoluir-controller-pill"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {/* Progress bar track filling left-to-right */}
+          {step < 3 && (
+            <div
+              className="evoluir-ctrl-progress-fill"
+              style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+            />
+          )}
+
           {step > 0 && (
             <button
               onClick={handlePrev}
