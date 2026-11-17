@@ -5519,7 +5519,27 @@ footer {
   max-width: 90vw;
   width: auto;
   box-sizing: border-box;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  animation: pillEntranceBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, background 0.3s ease;
+}
+
+.evoluir-controller-pill:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 22px 48px -6px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 255, 255, 0.08);
+}
+
+@keyframes pillEntranceBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+  60% {
+    transform: translateY(-6px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
