@@ -23,6 +23,8 @@ export default function EvoluirLanding() {
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [joinedSuccess, setJoinedSuccess] = useState(false);
+  const [redirectingHome, setRedirectingHome] = useState(false);
+  const [redirectPercent, setRedirectPercent] = useState(0);
 
   const { register, user } = useAuth();
   const STEP_DURATION_MS = 6000;
@@ -64,6 +66,29 @@ export default function EvoluirLanding() {
     }
   };
 
+  const startHomeTransition = () => {
+    // Reset session storage flag so the luxury intro animation triggers on arrival
+    try {
+      sessionStorage.removeItem('evo_intro_played');
+    } catch (_) {}
+
+    setRedirectingHome(true);
+    let p = 0;
+    const interval = setInterval(() => {
+      p += Math.floor(Math.random() * 14) + 8;
+      if (p >= 100) {
+        p = 100;
+        setRedirectPercent(100);
+        clearInterval(interval);
+        setTimeout(() => {
+          window.location.href = getAppUrl('');
+        }, 350);
+      } else {
+        setRedirectPercent(p);
+      }
+    }, 70);
+  };
+
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -85,10 +110,12 @@ export default function EvoluirLanding() {
         phone: cleanPhone,
       });
       setJoinedSuccess(true);
+      startHomeTransition();
     } catch (err) {
       // If user is already registered in system, consider waitlist position reserved
       if (err.message && /already exists|already registered|duplicate/i.test(err.message)) {
         setJoinedSuccess(true);
+        startHomeTransition();
       } else {
         setErrorMsg(err.message || 'Unable to join waitlist. Please check your credentials.');
       }
@@ -99,6 +126,38 @@ export default function EvoluirLanding() {
 
   return (
     <div className="evoluir-flow-page">
+      {/* Loading Overlay to Evoluir Homepage */}
+      {redirectingHome && (
+        <div id="loading-overlay" style={{ opacity: 1, zIndex: 99999 }}>
+          <img
+            src={newLogo}
+            alt="Evoluir Logo"
+            style={{
+              width: '64px',
+              height: '64px',
+              objectFit: 'contain',
+              filter: 'brightness(0) invert(1)',
+              marginBottom: '10px',
+              animation: 'loadLogoFade 0.8s ease forwards',
+            }}
+          />
+          <div className="loading-logo">Evoluir</div>
+          <div className="loading-bar-container">
+            <div className="loading-bar" style={{ width: `${redirectPercent}%` }} />
+          </div>
+          <p style={{
+            fontFamily: 'Satoshi',
+            fontSize: '11px',
+            letterSpacing: '0.2em',
+            textTransform: 'uppercase',
+            color: 'rgba(255, 255, 255, 0.5)',
+            marginTop: '8px'
+          }}>
+            Entering The World of Evoluir...
+          </p>
+        </div>
+      )}
+
       {/* 1. Header Navigation */}
       <nav className="ck-nav evoluir-flow-nav">
         <div className="ck-nav-left">
