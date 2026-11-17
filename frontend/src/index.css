@@ -5471,14 +5471,15 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 6px 8px 6px 14px;
+  padding: 6px 6px 6px 14px;
   border-radius: 9999px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(26, 26, 35, 0.88) 35%, rgba(12, 12, 18, 0.94) 100%);
   backdrop-filter: blur(45px) saturate(200%);
   -webkit-backdrop-filter: blur(45px) saturate(200%);
   box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.8), 0 6px 18px -2px rgba(0, 0, 0, 0.4);
-  max-width: 440px;
+  max-width: 90vw;
   width: auto;
+  box-sizing: border-box;
 }
 
 .evoluir-ctrl-progress-fill {
@@ -5532,17 +5533,19 @@ footer {
   color: #000000;
   border: none;
   border-radius: 9999px;
-  padding: 10px 20px;
+  padding: 9px 16px;
   font-family: 'Satoshi', sans-serif;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
+  flex-shrink: 0;
+  box-sizing: border-box;
   transition: all 0.2s ease;
 }
 
@@ -5569,21 +5572,37 @@ footer {
 
   .evoluir-flow-controller {
     bottom: max(16px, env(safe-area-inset-bottom, 16px));
-    padding: 0 16px;
+    padding: 0 12px;
   }
 
   .evoluir-controller-pill {
     width: auto;
-    max-width: calc(100vw - 32px);
+    max-width: calc(100vw - 24px);
     margin: 0 auto;
     border-radius: 9999px;
-    padding: 6px 10px 6px 14px;
-    gap: 10px;
+    padding: 5px 6px 5px 12px;
+    gap: 8px;
     justify-content: center;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(24, 24, 32, 0.92) 40%, rgba(10, 10, 14, 0.96) 100%);
     backdrop-filter: blur(40px) saturate(200%);
     -webkit-backdrop-filter: blur(40px) saturate(200%);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  }
+
+  .evoluir-ctrl-next-btn {
+    padding: 8px 14px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .evoluir-ctrl-back-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .evoluir-ctrl-step-text {
+    font-size: 10px;
+    padding: 0 2px;
   }
 
   .evoluir-ctrl-done-text {
@@ -5595,9 +5614,21 @@ footer {
 }
 
 @media (max-width: 480px) {
+  .evoluir-flow-controller {
+    padding: 0 8px;
+  }
+
   .evoluir-controller-pill {
     width: auto;
-    max-width: calc(100vw - 32px);
+    max-width: calc(100vw - 16px);
+    padding: 4px 5px 4px 10px;
+    gap: 6px;
     justify-content: center;
+  }
+
+  .evoluir-ctrl-next-btn {
+    padding: 7px 12px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
 }
