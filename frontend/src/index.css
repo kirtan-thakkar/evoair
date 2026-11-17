@@ -5471,7 +5471,7 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 6px 6px 6px 14px;
+  padding: 6px 14px;
   border-radius: 9999px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(26, 26, 35, 0.88) 35%, rgba(12, 12, 18, 0.94) 100%);
   backdrop-filter: blur(45px) saturate(200%);
@@ -5480,6 +5480,14 @@ footer {
   max-width: 90vw;
   width: auto;
   box-sizing: border-box;
+}
+
+.evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
+  padding-right: 6px;
+}
+
+.evoluir-controller-pill:has(.evoluir-ctrl-back-btn) {
+  padding-left: 6px;
 }
 
 .evoluir-ctrl-progress-fill {
@@ -5580,13 +5588,21 @@ footer {
     max-width: calc(100vw - 24px);
     margin: 0 auto;
     border-radius: 9999px;
-    padding: 5px 6px 5px 12px;
+    padding: 5px 12px;
     gap: 8px;
     justify-content: center;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(24, 24, 32, 0.92) 40%, rgba(10, 10, 14, 0.96) 100%);
     backdrop-filter: blur(40px) saturate(200%);
     -webkit-backdrop-filter: blur(40px) saturate(200%);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  }
+
+  .evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
+    padding-right: 5px;
+  }
+
+  .evoluir-controller-pill:has(.evoluir-ctrl-back-btn) {
+    padding-left: 5px;
   }
 
   .evoluir-ctrl-next-btn {
@@ -5621,9 +5637,17 @@ footer {
   .evoluir-controller-pill {
     width: auto;
     max-width: calc(100vw - 16px);
-    padding: 4px 5px 4px 10px;
+    padding: 4px 10px;
     gap: 6px;
     justify-content: center;
+  }
+
+  .evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
+    padding-right: 4px;
+  }
+
+  .evoluir-controller-pill:has(.evoluir-ctrl-back-btn) {
+    padding-left: 4px;
   }
 
   .evoluir-ctrl-next-btn {
