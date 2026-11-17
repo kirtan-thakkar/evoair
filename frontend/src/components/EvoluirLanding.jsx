@@ -1,5 +1,5 @@
 // frontend/src/components/EvoluirLanding.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import newLogo from '../assets/new-logo.png';
 import evoairRender from '../assets/evoair-render.png';
 import revealVideo from '../assets/reveal-video.mp4';
@@ -25,6 +25,32 @@ export default function EvoluirLanding() {
   const [joinedSuccess, setJoinedSuccess] = useState(false);
   const [redirectingHome, setRedirectingHome] = useState(false);
   const [redirectPercent, setRedirectPercent] = useState(0);
+
+  // Fluid dynamic width for bottom navigation pill
+  const innerRef = useRef(null);
+  const [pillWidth, setPillWidth] = useState(null);
+
+  useLayoutEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      if (innerRef.current) {
+        const rect = innerRef.current.getBoundingClientRect();
+        if (rect.width > 0) {
+          setPillWidth(Math.ceil(rect.width) + 2); // 2px for border
+        }
+      }
+    };
+
+    updateSize();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateSize);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, [step]);
 
   const { register, user } = useAuth();
   const STEP_DURATION_MS = 6000;
@@ -403,6 +429,7 @@ export default function EvoluirLanding() {
       <div className="evoluir-flow-controller" role="navigation" aria-label="Slide navigation">
         <div
           className="evoluir-controller-pill"
+          style={{ width: pillWidth ? `${pillWidth}px` : 'auto' }}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
@@ -414,39 +441,42 @@ export default function EvoluirLanding() {
             />
           )}
 
-          {step > 0 && (
+          <div ref={innerRef} className="evoluir-pill-inner">
             <button
               onClick={handlePrev}
-              className="evoluir-ctrl-back-btn"
+              className={`evoluir-ctrl-back-btn ${step > 0 ? 'visible' : 'hidden'}`}
               aria-label="Previous page"
+              tabIndex={step > 0 ? 0 : -1}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12" />
                 <polyline points="12 19 5 12 12 5" />
               </svg>
             </button>
-          )}
 
-          <div className="evoluir-ctrl-step-text">
-            <span>{step + 1}</span> / <span>4</span>
-          </div>
-
-          {step < 3 ? (
-            <button
-              onClick={handleNext}
-              className="evoluir-ctrl-next-btn"
-            >
-              <span>{step === 0 ? 'This is Evoair' : step === 1 ? 'Future of Foundation' : 'Pre-Order Waitlist'}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </button>
-          ) : (
-            <div className="evoluir-ctrl-done-text">
-              Final Step · Founder Access
+            <div className="evoluir-ctrl-step-text">
+              <span key={`num-${step}`} className="evoluir-step-num">{step + 1}</span> / <span>4</span>
             </div>
-          )}
+
+            {step < 3 ? (
+              <button
+                onClick={handleNext}
+                className="evoluir-ctrl-next-btn"
+              >
+                <span key={`lbl-${step}`} className="evoluir-ctrl-btn-label">
+                  {step === 0 ? 'This is Evoair' : step === 1 ? 'Future of Foundation' : 'Pre-Order Waitlist'}
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            ) : (
+              <div className="evoluir-ctrl-done-text">
+                Final Step · Founder Access
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

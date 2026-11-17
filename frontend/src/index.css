@@ -5515,8 +5515,8 @@ footer.evoluir-flow-controller,
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 16px;
+  justify-content: center;
+  padding: 0;
   border-radius: 9999px;
   background: rgba(16, 16, 22, 0.72);
   backdrop-filter: blur(32px) saturate(190%);
@@ -5524,15 +5524,45 @@ footer.evoluir-flow-controller,
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.4);
   max-width: 90vw;
-  width: auto;
   box-sizing: border-box;
   animation: pillEntranceBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, background 0.3s ease;
+  transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.35s ease,
+              background 0.3s ease;
+  will-change: width, transform;
 }
 
 .evoluir-controller-pill:hover {
   transform: translateY(-4px) scale(1.02);
   box-shadow: 0 22px 48px -6px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 255, 255, 0.08);
+}
+
+.evoluir-pill-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  width: max-content;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: padding 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.evoluir-pill-inner:has(.evoluir-ctrl-back-btn.hidden) {
+  padding-left: 20px;
+}
+
+.evoluir-pill-inner:has(.evoluir-ctrl-back-btn.visible) {
+  padding-left: 8px;
+}
+
+.evoluir-pill-inner:has(.evoluir-ctrl-next-btn) {
+  padding-right: 8px;
+}
+
+.evoluir-pill-inner:has(.evoluir-ctrl-done-text) {
+  padding-right: 18px;
 }
 
 @keyframes pillEntranceBounce {
@@ -5547,14 +5577,6 @@ footer.evoluir-flow-controller,
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-}
-
-.evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
-  padding-right: 8px;
-}
-
-.evoluir-controller-pill:has(.evoluir-ctrl-back-btn) {
-  padding-left: 8px;
 }
 
 .evoluir-ctrl-progress-fill {
@@ -5581,8 +5603,34 @@ footer.evoluir-flow-controller,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   flex-shrink: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.35s ease,
+              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              margin 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.3s ease;
+}
+
+.evoluir-ctrl-back-btn.hidden {
+  width: 0 !important;
+  height: 36px !important;
+  opacity: 0 !important;
+  transform: scale(0.3) !important;
+  pointer-events: none !important;
+  margin-right: -14px !important;
+  padding: 0 !important;
+}
+
+.evoluir-ctrl-back-btn.visible {
+  width: 36px;
+  height: 36px;
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  margin-right: 0;
 }
 
 .evoluir-ctrl-back-btn:hover {
@@ -5602,10 +5650,27 @@ footer.evoluir-flow-controller,
   color: rgba(255, 255, 255, 0.45);
   padding: 0 4px;
   white-space: nowrap;
+  user-select: none;
 }
 
 .evoluir-ctrl-step-text span:first-child {
   color: #ffffff;
+}
+
+.evoluir-step-num {
+  display: inline-block;
+  animation: numFlip 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes numFlip {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .evoluir-ctrl-next-btn {
@@ -5629,6 +5694,23 @@ footer.evoluir-flow-controller,
   transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.evoluir-ctrl-btn-label {
+  display: inline-block;
+  animation: labelSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  white-space: nowrap;
+}
+
+@keyframes labelSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .evoluir-ctrl-next-btn:hover {
   background: #eaeaea;
   transform: translateY(-2px) scale(1.03);
@@ -5647,6 +5729,8 @@ footer.evoluir-flow-controller,
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.75);
   padding: 8px 16px;
+  white-space: nowrap;
+  animation: labelSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @media (max-width: 768px) {
@@ -5667,13 +5751,10 @@ footer.evoluir-flow-controller,
   }
 
   .evoluir-controller-pill {
-    width: auto;
     max-width: calc(100vw - 24px);
     margin: 0 auto;
     border-radius: 9999px;
-    padding: 6px 14px;
-    gap: 10px;
-    justify-content: center;
+    padding: 0;
     background: rgba(16, 16, 22, 0.76);
     backdrop-filter: blur(32px) saturate(190%);
     -webkit-backdrop-filter: blur(32px) saturate(190%);
@@ -5681,12 +5762,25 @@ footer.evoluir-flow-controller,
     box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.85);
   }
 
-  .evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
+  .evoluir-pill-inner {
+    padding: 6px 14px;
+    gap: 10px;
+  }
+
+  .evoluir-pill-inner:has(.evoluir-ctrl-back-btn.hidden) {
+    padding-left: 16px;
+  }
+
+  .evoluir-pill-inner:has(.evoluir-ctrl-back-btn.visible) {
+    padding-left: 6px;
+  }
+
+  .evoluir-pill-inner:has(.evoluir-ctrl-next-btn) {
     padding-right: 6px;
   }
 
-  .evoluir-controller-pill:has(.evoluir-ctrl-back-btn) {
-    padding-left: 6px;
+  .evoluir-pill-inner:has(.evoluir-ctrl-done-text) {
+    padding-right: 14px;
   }
 
   .evoluir-ctrl-next-btn {
@@ -5696,6 +5790,17 @@ footer.evoluir-flow-controller,
   }
 
   .evoluir-ctrl-back-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .evoluir-ctrl-back-btn.hidden {
+    width: 0 !important;
+    height: 32px !important;
+    margin-right: -10px !important;
+  }
+
+  .evoluir-ctrl-back-btn.visible {
     width: 32px;
     height: 32px;
   }
@@ -5726,19 +5831,33 @@ footer.evoluir-flow-controller,
   }
 
   .evoluir-controller-pill {
-    width: auto;
     max-width: calc(100vw - 16px);
-    padding: 5px 12px;
-    gap: 8px;
-    justify-content: center;
+    padding: 0;
   }
 
-  .evoluir-controller-pill:has(.evoluir-ctrl-next-btn) {
+  .evoluir-pill-inner {
+    padding: 5px 12px;
+    gap: 8px;
+  }
+
+  .evoluir-pill-inner:has(.evoluir-ctrl-back-btn.hidden) {
+    padding-left: 14px;
+  }
+
+  .evoluir-pill-inner:has(.evoluir-ctrl-back-btn.visible) {
+    padding-left: 5px;
+  }
+
+  .evoluir-pill-inner:has(.evoluir-ctrl-next-btn) {
     padding-right: 5px;
   }
 
-  .evoluir-controller-pill:has(.evoluir-ctrl-back-btn) {
-    padding-left: 5px;
+  .evoluir-pill-inner:has(.evoluir-ctrl-done-text) {
+    padding-right: 12px;
+  }
+
+  .evoluir-ctrl-back-btn.hidden {
+    margin-right: -8px !important;
   }
 
   .evoluir-ctrl-next-btn {
