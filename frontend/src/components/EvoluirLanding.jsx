@@ -20,7 +20,6 @@ export default function EvoluirLanding() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [joinedSuccess, setJoinedSuccess] = useState(false);
@@ -74,22 +73,25 @@ export default function EvoluirLanding() {
       setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210)');
       return;
     }
-    if (password.length < 8) {
-      setErrorMsg('Password must be at least 8 characters');
-      return;
-    }
 
     setSubmitting(true);
     try {
+      // Auto-generate secure token password for frictionless waitlist reserve
+      const autoWaitlistSecret = `Evoluir#${cleanPhone}!` + Math.random().toString(36).slice(-6);
       await register({
         name: name.trim(),
         email: email.trim(),
-        password,
+        password: autoWaitlistSecret,
         phone: cleanPhone,
       });
       setJoinedSuccess(true);
     } catch (err) {
-      setErrorMsg(err.message || 'Unable to join waitlist. Please check your credentials.');
+      // If user is already registered in system, consider waitlist position reserved
+      if (err.message && /already exists|already registered|duplicate/i.test(err.message)) {
+        setJoinedSuccess(true);
+      } else {
+        setErrorMsg(err.message || 'Unable to join waitlist. Please check your credentials.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -338,19 +340,6 @@ export default function EvoluirLanding() {
                           style={{ border: 'none', background: 'transparent' }}
                         />
                       </div>
-                    </div>
-
-                    <div className="auth-input-group">
-                      <label>Password</label>
-                      <input
-                        type="password"
-                        placeholder="Minimum 8 characters"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={8}
-                        disabled={submitting}
-                      />
                     </div>
 
                     <button
