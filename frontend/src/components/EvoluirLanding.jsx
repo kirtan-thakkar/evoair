@@ -143,14 +143,6 @@ export default function EvoluirLanding() {
 
       {/* 3. Hardware Showcase Grid */}
       <section className="evoluir-features-section">
-        <div className="evoluir-section-header">
-          <span className="evoluir-section-eyebrow">Aesthetic & Engineering</span>
-          <h2 className="evoluir-section-title">Designed for Quiet Dominance</h2>
-          <p className="evoluir-section-desc">
-            Bridging luxury horology craftsmanship with high-frequency microfluidics. Every curve is balanced to rest weightless in the hand.
-          </p>
-        </div>
-
         <div className="evoluir-grid-3">
           {/* Card 1 */}
           <div className="evoluir-card">
