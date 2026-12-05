@@ -2,10 +2,14 @@ import app from './app.js';
 import connectDB, { closeDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
+import { expirePendingOrders } from './services/orderService.js';
 
 const PORT = env.PORT;
+const ORDER_EXPIRY_INTERVAL_MS = 60 * 1000;
+const ORDER_EXPIRY_MINUTES = 5;
 
 let server;
+let expiryInterval;
 
 // Start Server
 const startServer = async () => {
@@ -27,6 +31,12 @@ const startServer = async () => {
     logger.info(`Server running in ${env.NODE_ENV} mode on port ${PORT}`);
   });
 
+  expiryInterval = setInterval(() => {
+    expirePendingOrders(ORDER_EXPIRY_MINUTES).catch((err) => {
+      logger.error({ err: err.message }, '[ORDER_EXPIRY] Failed to expire pending orders');
+    });
+  }, ORDER_EXPIRY_INTERVAL_MS);
+
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
       logger.error(`Port ${PORT} is already in use by another process. Please close existing node instances.`);
@@ -40,6 +50,10 @@ startServer();
 
 const gracefulShutdown = async (signal) => {
   logger.info(`Received ${signal}. Starting graceful shutdown...`);
+
+  if (expiryInterval) {
+    clearInterval(expiryInterval);
+  }
 
   if (server) {
     server.close(async () => {
