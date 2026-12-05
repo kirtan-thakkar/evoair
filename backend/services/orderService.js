@@ -1,4 +1,4 @@
-import { eq, and, desc, asc, inArray, sql, or, ilike } from 'drizzle-orm';
+import { eq, and, desc, asc, inArray, sql, or, ilike, lt } from 'drizzle-orm';
 import { db } from '../config/db.js';
 import { orders, orderItems, productVariants, products, carts, cartItems, users } from '../db/schema.js';
 import { AppError, NotFoundError } from '../utils/errors.js';
@@ -811,4 +811,26 @@ export const fulfillOrderPayment = async (orderId, paymentRecord = null, existin
   }
 
   return result;
+};
+
+/**
+ * Automatically cancels abandoned pending_payment orders older than maxAgeMinutes.
+ */
+export const expirePendingOrders = async (maxAgeMinutes = 5) => {
+  const cutoff = new Date(Date.now() - maxAgeMinutes * 60 * 1000);
+
+  const expired = await db
+    .update(orders)
+    .set({ status: 'cancelled' })
+    .where(and(eq(orders.status, 'pending_payment'), lt(orders.created_at, cutoff)))
+    .returning({ id: orders.id, order_number: orders.order_number });
+
+  if (expired.length > 0) {
+    logger.info(
+      { count: expired.length, orderNumbers: expired.map((o) => o.order_number) },
+      `[ORDER_EXPIRY] Automatically cancelled ${expired.length} abandoned pending_payment order(s) older than ${maxAgeMinutes}m`
+    );
+  }
+
+  return expired.length;
 };
