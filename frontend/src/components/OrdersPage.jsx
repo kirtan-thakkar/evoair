@@ -218,7 +218,10 @@ const OrdersPage = () => {
           throw new Error(json.message || 'Failed to load orders');
         }
 
-        setOrders(json.data?.orders || []);
+        const paidOrders = (json.data?.orders || []).filter(
+          (o) => o.status !== 'pending_payment' && o.status !== 'cancelled'
+        );
+        setOrders(paidOrders);
       } catch (err) {
         setError(err.message || 'Error fetching orders');
       } finally {

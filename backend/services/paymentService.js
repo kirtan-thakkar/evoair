@@ -596,6 +596,15 @@ export const handlePayuCallback = async (params) => {
 
     if (order) {
       const amountPaise = Math.round(parseFloat(amount) * 100);
+      if (!Number.isFinite(amountPaise) || amountPaise !== Number(order.total_paise)) {
+        logger.warn(
+          { orderId: order.id, expectedPaise: order.total_paise, receivedPaise: amountPaise },
+          '[PAYU] Payment amount mismatch detected in callback'
+        );
+        return {
+          redirectUrl: `${frontendUrl}/checkout?status=failed&error=${encodeURIComponent('Payment amount verification failed')}`,
+        };
+      }
       const paymentRecord = await db.transaction(async (tx) => {
         let inserted = null;
         if (mihpayid) {
