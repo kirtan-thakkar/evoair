@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
 import newLogo from '../assets/new-logo.png';
@@ -49,12 +49,144 @@ const getStepperStage = (status) => {
   }
 };
 
+const CONFETTI_COLORS = ['#d4af37', '#f5e6b3', '#34d399', '#ffffff', '#e5c158'];
+
+const OrderSuccessOverlay = ({ orderId, onDone }) => {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = Array.from({ length: 120 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 5 + 3,
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      vx: (Math.random() - 0.5) * 3,
+      vy: Math.random() * 4 + 2.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.15,
+    }));
+
+    let animId;
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > canvas.height + 20) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      animId = requestAnimationFrame(render);
+    };
+    render();
+
+    const timer = setTimeout(() => {
+      onDone();
+    }, 3500);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      clearTimeout(timer);
+    };
+  }, [onDone]);
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        background: '#050505',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        padding: '24px',
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      />
+      <div style={{ position: 'relative', zIndex: 1, maxWidth: '460px' }}>
+        <div
+          style={{
+            width: '72px',
+            height: '72px',
+            borderRadius: '50%',
+            border: '1px solid rgba(52, 211, 153, 0.5)',
+            background: 'rgba(52, 211, 153, 0.1)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            margin: '0 auto 24px',
+            color: '#34d399',
+            fontSize: '32px',
+          }}
+        >
+          ✓
+        </div>
+        <h1
+          style={{
+            fontSize: '28px',
+            fontWeight: 500,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: '#f5f5f7',
+            marginBottom: '12px',
+          }}
+        >
+          Order Placed
+        </h1>
+        <p style={{ color: '#a0a0a5', fontSize: '14px', lineHeight: 1.6, marginBottom: '20px' }}>
+          Your payment has been verified and your Evoluir order is confirmed.
+          {orderId ? ` Reference: ${orderId.slice(0, 8).toUpperCase()}` : ''}
+        </p>
+        <div
+          style={{
+            fontSize: '12px',
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            color: '#d4af37',
+          }}
+        >
+          Redirecting to your orders...
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const OrdersPage = () => {
   const { user, isAuthenticated, authReady } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [showSuccessCelebration, setShowSuccessCelebration] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('status') === 'success';
+  });
+  const [successOrderId] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('orderId') || '';
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -115,6 +247,18 @@ const OrdersPage = () => {
           </div>
         </div>
       </Layout>
+    );
+  }
+
+  if (showSuccessCelebration) {
+    return (
+      <OrderSuccessOverlay
+        orderId={successOrderId}
+        onDone={() => {
+          setShowSuccessCelebration(false);
+          window.history.replaceState({}, '', '/orders');
+        }}
+      />
     );
   }
 
