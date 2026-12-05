@@ -40,6 +40,8 @@ const CheckoutPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [orderError, setOrderError] = useState('');
   const [orderComplete, setOrderComplete] = useState(null);
+  const [pendingOrderId, setPendingOrderId] = useState(null);
+  const [countdownSeconds, setCountdownSeconds] = useState(300);
 
   // Shipping Address Form State
   const [shippingAddress, setShippingAddress] = useState({
@@ -51,6 +53,49 @@ const CheckoutPage = () => {
     state: '',
     pincode: '',
   });
+
+  // Poll order status & run 5-minute countdown while PayU is open in another tab
+  useEffect(() => {
+    if (!pendingOrderId) return;
+
+    const timerInterval = setInterval(() => {
+      setCountdownSeconds((prev) => {
+        if (prev <= 1) {
+          clearInterval(timerInterval);
+          setPendingOrderId(null);
+          setOrderError('Payment session expired after 5 minutes. Please place a new order.');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    const pollInterval = setInterval(async () => {
+      try {
+        const res = await apiFetch(`/api/v1/orders/${pendingOrderId}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const status = json.data?.order?.status;
+        if (status === 'processing' || status === 'paid') {
+          clearInterval(timerInterval);
+          clearInterval(pollInterval);
+          window.location.href = `/orders?status=success&orderId=${pendingOrderId}`;
+        } else if (status === 'cancelled') {
+          clearInterval(timerInterval);
+          clearInterval(pollInterval);
+          setPendingOrderId(null);
+          setOrderError('Payment session expired or was cancelled. Please place a new order.');
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3000);
+
+    return () => {
+      clearInterval(timerInterval);
+      clearInterval(pollInterval);
+    };
+  }, [pendingOrderId]);
 
   // Pre-fill user information when available
   useEffect(() => {
@@ -243,10 +288,11 @@ const CheckoutPage = () => {
         clearCart();
       }
 
-      // Dynamically submit POST form to PayU Hosted Checkout portal
+      // Dynamically submit POST form to PayU Hosted Checkout portal in a new tab
       const form = document.createElement('form');
       form.method = 'POST';
       form.action = actionUrl;
+      form.target = '_blank';
       form.style.display = 'none';
 
       Object.entries(params).forEach(([k, v]) => {
@@ -259,6 +305,10 @@ const CheckoutPage = () => {
 
       document.body.appendChild(form);
       form.submit();
+      document.body.removeChild(form);
+
+      setPendingOrderId(createdOrder.id);
+      setCountdownSeconds(300);
     } catch (err) {
       setOrderError(err.message || 'Order placement failed');
     } finally {
@@ -281,6 +331,58 @@ const CheckoutPage = () => {
         >
           <div style={{ color: '#a0a0a5', fontSize: '13px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Verifying secure session...
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (pendingOrderId) {
+    const mins = String(Math.floor(countdownSeconds / 60)).padStart(2, '0');
+    const secs = String(countdownSeconds % 60).padStart(2, '0');
+    return (
+      <Layout>
+        <div
+          className="checkout-page"
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: '#050505',
+            textAlign: 'center',
+            padding: '24px',
+          }}
+        >
+          <div style={{ maxWidth: '440px' }}>
+            <div style={{ fontSize: '12px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#d4af37', marginBottom: '12px' }}>
+              Awaiting Payment Confirmation
+            </div>
+            <h2 style={{ fontSize: '36px', fontWeight: 500, color: '#f5f5f7', marginBottom: '12px', fontVariantNumeric: 'tabular-nums' }}>
+              {mins}:{secs}
+            </h2>
+            <p style={{ color: '#a0a0a5', fontSize: '14px', lineHeight: 1.6, marginBottom: '24px' }}>
+              Complete your payment in the PayU tab. If payment is not completed within 5 minutes, this order will automatically cancel.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingOrderId(null);
+                setOrderError('Payment cancelled. You can retry placing your order.');
+              }}
+              style={{
+                padding: '10px 20px',
+                background: 'transparent',
+                border: '1px solid rgba(255,255,255,0.2)',
+                color: '#f5f5f7',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '13px',
+              }}
+            >
+              Cancel &amp; Return to Checkout
+            </button>
           </div>
         </div>
       </Layout>
