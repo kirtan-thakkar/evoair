@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
 import BlackHole from './BlackHole';
-import newLogo from '../assets/new-logo.png';
+import { NavLogo } from './ButterflyLogo';
 import heroCapsules from '../assets/hero-capsules.png';
 import { useCart } from '../utils/cart';
 import { AuthNavButton, AuthModal } from './AuthModal';
@@ -226,9 +226,7 @@ const Cart = () => {
                 <polyline points="12 19 5 12 12 5" />
               </svg>
             </a>
-            <a href={getAppUrl()} className="nav-logo" aria-label="Evoluir Home">
-              <img src={newLogo} alt="Evoluir Butterfly Logo" className="nav-logo-img" />
-            </a>
+            <NavLogo href={getAppUrl()} ariaLabel="Evoluir Home" />
           </div>
           <div className="nav-right" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <AuthNavButton />

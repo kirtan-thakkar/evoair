@@ -16,7 +16,7 @@ import Masonry from './components/Masonry';
 import AccordionGallery from './components/AccordionGallery';
 import MagicRings from './components/MagicRings';
 import BlackHole from './components/BlackHole';
-import newLogo from './assets/new-logo.png';
+import { ButterflyLogo, NavLogo } from './components/ButterflyLogo';
 import pricingImage from './assets/product-pricing.png';
 import girlDither from './assets/girl dither.jpg';
 import spray1 from './assets/spray1.png';
@@ -473,7 +473,7 @@ const MainApp = () => {
       {/* Loading Overlay */}
       {loading && (
         <div id="loading-overlay">
-          <img src={newLogo} alt="Evoluir Logo" style={{ width: '60px', height: '60px', objectFit: 'contain', filter: 'brightness(0) invert(1)', marginBottom: '10px', opacity: 0, transform: 'scale(0.95)', animation: 'loadLogoFade 1s ease forwards 0.2s' }} />
+          <ButterflyLogo loop className="loading-butterfly" />
           <div className="loading-logo">Evoluir</div>
           <div className="loading-bar-container">
             <div className="loading-bar" style={{ width: `${percent}%` }} />
@@ -505,13 +505,7 @@ const MainApp = () => {
           className="luxury-nav"
           style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(-10px)' }}
         >
-          <a className="nav-logo" href="#" aria-label="Evoluir Home">
-            <img
-              src={newLogo}
-              alt="Evoluir Butterfly Logo"
-              className="nav-logo-img"
-            />
-          </a>
+          <NavLogo href="#" ariaLabel="Evoluir Home" />
 
           <div className="nav-actions-cluster">
             <MagneticButton

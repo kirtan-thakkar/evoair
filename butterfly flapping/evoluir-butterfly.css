@@ -1,0 +1,60 @@
+/* Evoluir butterfly — gentle wing flap
+   Tune per instance or globally with the custom properties below.
+   Colour follows `color` (currentColor). */
+.evo-bf{
+  --evo-flap-speed: 2.6s;      /* one full flap in loading/loop mode */
+  --evo-hover-speed: 1.15s;    /* one full flap on hover */
+  --evo-flap-depth: .45;       /* how far wings close: 1 = none, .1 = almost shut */
+  --evo-flap-lift: 4deg;       /* wing-tip lift as they close */
+  --evo-float: -3%;            /* body rise on each stroke */
+  display:inline-block; width:64px; line-height:0; color:#F9F9F9; vertical-align:middle;
+}
+.evo-bf svg{width:100%; height:auto; overflow:visible; display:block}
+.evo-bf__wing,.evo-bf__body{transform-box:view-box; transform-origin:256.5px 230px; will-change:transform}
+
+/* Loop: loading screens, spinners */
+.evo-bf--loop .evo-bf__wing--l{animation:evo-flap-l var(--evo-flap-speed) infinite}
+.evo-bf--loop .evo-bf__wing--r{animation:evo-flap-r var(--evo-flap-speed) infinite}
+.evo-bf--loop .evo-bf__body{animation:evo-float var(--evo-flap-speed) infinite}
+
+/* Hover: JS adds .is-flapping and removes it only at the end of a stroke (no snapping) */
+.evo-bf.is-flapping .evo-bf__wing--l{animation:evo-flap-l var(--evo-hover-speed) infinite}
+.evo-bf.is-flapping .evo-bf__wing--r{animation:evo-flap-r var(--evo-hover-speed) infinite}
+.evo-bf.is-flapping .evo-bf__body{animation:evo-float var(--evo-hover-speed) infinite}
+
+/* No-JS fallback: CSS-only hover (snaps back if the pointer leaves mid-stroke) */
+.evo-flap-css:hover .evo-bf .evo-bf__wing--l{animation:evo-flap-l var(--evo-hover-speed) infinite}
+.evo-flap-css:hover .evo-bf .evo-bf__wing--r{animation:evo-flap-r var(--evo-hover-speed) infinite}
+
+@keyframes evo-flap-l{
+  0%,100%{transform:none; animation-timing-function:cubic-bezier(.55,0,.35,1)}
+  42%{transform:scaleX(var(--evo-flap-depth)) skewY(var(--evo-flap-lift)); animation-timing-function:cubic-bezier(.45,0,.25,1)}
+}
+@keyframes evo-flap-r{
+  0%,100%{transform:none; animation-timing-function:cubic-bezier(.55,0,.35,1)}
+  42%{transform:scaleX(var(--evo-flap-depth)) skewY(calc(var(--evo-flap-lift) * -1)); animation-timing-function:cubic-bezier(.45,0,.25,1)}
+}
+@keyframes evo-float{
+  0%,100%{transform:none; animation-timing-function:ease-in-out}
+  50%{transform:translateY(var(--evo-float))}
+}
+
+/* Full-screen loading screen */
+.evo-loader{
+  position:fixed; inset:0; z-index:9999; display:grid; place-items:center; align-content:center; gap:22px;
+  background:
+    radial-gradient(60% 55% at 30% 25%, rgba(81,44,101,.95), transparent 70%),
+    radial-gradient(55% 60% at 75% 80%, rgba(81,44,101,.7), transparent 70%),
+    #050153;
+  color:#F9F9F9; transition:opacity .7s ease, visibility .7s;
+}
+.evo-loader .evo-bf{width:clamp(88px,12vw,132px)}
+.evo-loader__tag{font:400 clamp(26px,3vw,34px)/1 "Tulpen One",sans-serif; letter-spacing:.04em; opacity:.85}
+.evo-loader__line{width:96px; height:1px; background:rgba(249,249,249,.18); overflow:hidden}
+.evo-loader__line::after{content:""; display:block; width:40%; height:100%; background:#F24C27; animation:evo-line 1.6s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes evo-line{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.evo-loader.is-done{opacity:0; visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .evo-bf *, .evo-loader__line::after{animation:none!important}
+}

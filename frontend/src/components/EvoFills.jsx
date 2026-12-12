@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
+import CartNavButton from './CartIcon';
 import BlackHole from './BlackHole';
-import newLogo from '../assets/new-logo.png';
+import { NavLogo } from './ButterflyLogo';
 import heroCapsules from '../assets/hero-capsules.png';
 import texture1 from '../assets/texture1.png';
 import portrait1 from '../assets/portrait1.png';
@@ -29,10 +30,9 @@ const EvoFills = () => {
     <Layout>
       <div className="ck-page">
       <nav className="ck-nav">
-        <a href="#home" className="nav-logo" aria-label="Evoluir Home">
-          <img src={newLogo} alt="Evoluir Butterfly Logo" className="nav-logo-img" />
-        </a>
+        <NavLogo href="#home" ariaLabel="Evoluir Home" />
         <div className="nav-right">
+          <CartNavButton />
           <MagneticButton className="btn-secondary" style={{ padding: '8px 20px', fontSize: '9px' }}
             onClick={() => window.location.hash = '#home'}>
             Back
@@ -45,7 +45,7 @@ const EvoFills = () => {
           <div className="ck-title">Evo-Fills</div>
           <div className="ck-subtitle-line">Blush Beyond Beauty</div>
           <p className="ck-desc">
-            Powered by precision beauty technology, this next-generation liquid blush delivers controlled, even color with every application. Its advanced lightweight formula blends effortlessly into the skin, creating a seamless, airbrushed flush that looks naturally diffused.
+            Formulated for airbrush precision, this liquid blush lays down controlled, even color with every pass. The weightless texture settles cleanly into skin for a soft, diffused flush with an airbrushed finish.
           </p>
           <div className="ck-mobile-product-visual">
             <img src={heroCapsules} alt="Evo-Fills Capsules" className="ck-product-img" />

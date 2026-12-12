@@ -1,11 +1,12 @@
 // frontend/src/components/EvoluirLanding.jsx
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import newLogo from '../assets/new-logo.png';
+import { ButterflyLogo, NavLogo } from './ButterflyLogo';
 import evoairRender from '../assets/evoair-render.png';
 import revealVideo from '../assets/reveal-video.mp4';
 import airflowSprayVideo from '../assets/airflow-spray.mp4';
 import portrait1 from '../assets/portrait1.png';
 import MagneticButton from './MagneticButton';
+import CartNavButton from './CartIcon';
 import { AuthNavButton } from './AuthModal';
 import { useAuth } from '../context/AuthContext';
 import { getAppUrl, navigateBack } from '../utils/navigation';
@@ -180,18 +181,7 @@ export default function EvoluirLanding() {
       {/* Loading Overlay to Evoluir Homepage */}
       {redirectingHome && (
         <div id="loading-overlay" style={{ opacity: 1, zIndex: 99999 }}>
-          <img
-            src={newLogo}
-            alt="Evoluir Logo"
-            style={{
-              width: '64px',
-              height: '64px',
-              objectFit: 'contain',
-              filter: 'brightness(0) invert(1)',
-              marginBottom: '10px',
-              animation: 'loadLogoFade 0.8s ease forwards',
-            }}
-          />
+          <ButterflyLogo loop className="loading-butterfly" />
           <div className="loading-logo">Evoluir</div>
           <div className="loading-bar-container">
             <div className="loading-bar" style={{ width: `${redirectPercent}%` }} />
@@ -212,9 +202,7 @@ export default function EvoluirLanding() {
       {/* 1. Header Navigation */}
       <nav className="ck-nav evoluir-flow-nav">
         <div className="ck-nav-left">
-          <a href={getAppUrl()} className="nav-logo" aria-label="Evoluir Home">
-            <img src={newLogo} alt="Evoluir Butterfly Logo" className="nav-logo-img" />
-          </a>
+          <NavLogo href={getAppUrl()} ariaLabel="Evoluir Home" />
         </div>
 
         {/* Step Indicator dots in nav */}
@@ -229,7 +217,8 @@ export default function EvoluirLanding() {
           ))}
         </div>
 
-        <div className="ck-nav-right">
+        <div className="ck-nav-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <CartNavButton />
           <AuthNavButton />
         </div>
       </nav>

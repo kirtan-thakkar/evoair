@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import MagneticButton from './MagneticButton';
 import BlackHole from './BlackHole';
-import newLogo from '../assets/new-logo.png';
+import { NavLogo } from './ButterflyLogo';
 import evoairRender from '../assets/evoair-render.png';
 import texture1 from '../assets/texture1.png';
 import portrait1 from '../assets/portrait1.png';
@@ -13,6 +13,7 @@ import { useCart, resolveVariantId } from '../utils/cart';
 import { apiFetch } from '../utils/api';
 import { navigateBack } from '../utils/navigation';
 import AuthModal from './AuthModal';
+import CartNavButton from './CartIcon';
 
 const Checkout = () => {
   const [openAccordion, setOpenAccordion] = useState(null);
@@ -223,11 +224,10 @@ const Checkout = () => {
               <polyline points="12 19 5 12 12 5" />
             </svg>
           </button>
-          <a href="#home" className="nav-logo" aria-label="Evoluir Home">
-            <img src={newLogo} alt="Evoluir Butterfly Logo" className="nav-logo-img" />
-          </a>
+          <NavLogo href="#home" ariaLabel="Evoluir Home" />
         </div>
         <div className="nav-right" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <CartNavButton />
           {isAuthenticated ? (
             <span style={{ fontSize: '11px', color: '#a0a0a5', letterSpacing: '0.05em' }}>
               Hi, {user?.name?.split(' ')[0] || 'Member'}

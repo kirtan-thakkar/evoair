@@ -19,8 +19,14 @@ export const resolveVariantId = (item) => {
   if (item.id === 'evo-bottles-empty-pack' || item.name?.includes('Evo-Bottles')) {
     return 52;
   }
-  if (item.id === 'evofills' || item.name?.includes('Evo-Fills')) {
+  if (item.id === 'evofills' || item.id?.startsWith('evofills-') || item.name?.includes('Evo-Fills')) {
     return 51;
+  }
+  if (item.id === 'evomix' || item.name?.includes('EvoMix')) {
+    return 53;
+  }
+  if (item.id?.startsWith('evodrops') || item.name?.includes('EvoDrops')) {
+    return 54;
   }
 
   const codeMap = {
@@ -93,6 +99,7 @@ export const addToCart = (newItem) => {
 
   const existingIndex = current.findIndex(
     (item) =>
+      (item.id || resolveVariantId(item)) === (newItem.id || vId) &&
       resolveVariantId(item) === vId &&
       (item.shadeCode || 'default') === (newItem.shadeCode || 'default')
   );
@@ -110,6 +117,11 @@ export const addToCart = (newItem) => {
   }
 
   saveCart(updated);
+  try {
+    window.dispatchEvent(
+      new CustomEvent('evoair_cart_added', { detail: { item: enrichedItem } })
+    );
+  } catch (e) {}
   return updated;
 };
 

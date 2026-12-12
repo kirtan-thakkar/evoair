@@ -1,7 +1,7 @@
 // frontend/src/components/AuthModal.jsx
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import newLogo from '../assets/new-logo.png';
+import { ButterflyLogo } from './ButterflyLogo';
 
 export const AuthModal = ({ isOpen, onClose, onSuccess, initialMode = 'login' }) => {
   const [mode, setMode] = useState(initialMode); // 'login' | 'register'
@@ -58,7 +58,7 @@ export const AuthModal = ({ isOpen, onClose, onSuccess, initialMode = 'login' })
         <div className="auth-modal-left">
           <div className="auth-modal-left-inner">
             <div className="auth-modal-brand-lockup">
-              <img src={newLogo} alt="Evoluir" className="auth-modal-logo-img" />
+              <ButterflyLogo flapOnHover className="auth-modal-logo-bf" />
               <div className="auth-modal-brand-divider" />
               <div className="auth-modal-wordmark">Evoluir</div>
             </div>

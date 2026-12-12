@@ -3,7 +3,7 @@ export const fillFormulas = [
     id: 'foundation',
     name: 'Foundation',
     price: '₹2,800',
-    note: '10 skin-tone capsules · 15 ml',
+    note: '1 skin-tone EvoFill · 15 ml',
     shades: [
       { code: '02', name: 'Halo', color: '#d8a978' },
       { code: '03', name: 'Flare', color: '#e7b894' },
@@ -20,8 +20,8 @@ export const fillFormulas = [
   {
     id: 'blush',
     name: 'Blush',
-    price: '₹2,500',
-    note: '5 soft-focus color capsules · 15 ml',
+    price: '₹2,800',
+    note: '1 soft-focus color EvoFill · 15 ml',
     shades: [
       { code: 'B01', name: 'Terra Nova', color: '#a84f34' },
       { code: 'B02', name: 'Sun Halo', color: '#ec7554' },
@@ -33,8 +33,8 @@ export const fillFormulas = [
   {
     id: 'highlighter',
     name: 'Highlighter',
-    price: '₹2,650',
-    note: '5 luminous finish capsules · 15 ml',
+    price: '₹2,800',
+    note: '1 luminous finish EvoFill · 15 ml',
     shades: [
       { code: 'H01', name: 'Moonveil', color: '#e9d9c6' },
       { code: 'H02', name: 'Cosmic Bronze', color: '#c7774a' },
