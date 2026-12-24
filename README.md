@@ -42,7 +42,7 @@ Install the following before getting started:
 
 ## Getting Started
 
-### 1. Clone the repository
+### 1. Clone the repository first 
 
 ```bash
 git clone https://github.com/kirtan-thakkar/evoair.git
