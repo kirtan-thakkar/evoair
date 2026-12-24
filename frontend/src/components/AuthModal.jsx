@@ -1,6 +1,7 @@
 // frontend/src/components/AuthModal.jsx
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import iconProfile from '../assets/icon-profile.png';
 import { ButterflyLogo } from './ButterflyLogo';
 
 export const AuthModal = ({ isOpen, onClose, onSuccess, initialMode = 'login' }) => {
@@ -222,20 +223,13 @@ export const AuthNavButton = ({ style = {} }) => {
           title="Sign In"
           style={style}
         >
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <img
+            src={iconProfile}
+            alt=""
             className="auth-nav-icon"
-          >
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
+            aria-hidden="true"
+            style={{ width: '16px', height: '16px', objectFit: 'contain' }}
+          />
         </button>
         <AuthModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
       </>

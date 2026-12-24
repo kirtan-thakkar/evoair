@@ -3,8 +3,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ButterflyLogo, NavLogo } from './ButterflyLogo';
 import evoairRender from '../assets/evoair-render.png';
 import revealVideo from '../assets/reveal-video.mp4';
-import airflowSprayVideo from '../assets/airflow-spray.mp4';
-import portrait1 from '../assets/portrait1.png';
+import halftonePortrait from '../assets/halftone-portrait.jpg';
 import MagneticButton from './MagneticButton';
 import CartNavButton from './CartIcon';
 import { AuthNavButton } from './AuthModal';
@@ -121,6 +120,19 @@ export default function EvoluirLanding() {
     }
   };
 
+  const handleStageClick = (e) => {
+    if (e.target.closest('a, button, input, textarea, select, label, form, .ck-nav')) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    if (relX < 0.38) {
+      handlePrev();
+    } else {
+      handleNext();
+    }
+  };
+
   const startHomeTransition = () => {
     // Reset session storage flag so the luxury intro animation triggers on arrival
     try {
@@ -224,11 +236,11 @@ export default function EvoluirLanding() {
       </nav>
 
       {/* 2. Step Slides Container */}
-      <main className="evoluir-slide-container">
+      <main className="evoluir-slide-container" onClick={handleStageClick} style={{ cursor: 'pointer' }}>
 
         {/* STEP 0: Welcome to Evoluir */}
         {step === 0 && (
-          <section className="evoluir-slide-card animate-fade-slide">
+          <section className="evoluir-slide-card evoluir-slide-welcome animate-fade-slide">
             <div className="evoluir-slide-backdrop">
               <video
                 src={revealVideo}
@@ -236,99 +248,98 @@ export default function EvoluirLanding() {
                 loop
                 muted
                 playsInline
-                className="evoluir-video-bg"
+                className="evoluir-video-bg evoluir-video-bg-welcome"
               />
               <div className="evoluir-slide-gradient-overlay" />
             </div>
 
-            <div className="evoluir-slide-body">
+            <div className="evoluir-slide-body evoluir-body-centered">
               <span className="evoluir-flow-eyebrow motion-stagger-1">A NEW CHAPTER IN BEAUTY</span>
               <h1 className="evoluir-flow-title motion-hero-text">
                 <span className="motion-line">
-                  <span className="motion-word" style={{ '--delay': '0.05s' }}>WELCOME</span>{' '}
-                  <span className="motion-word" style={{ '--delay': '0.12s' }}>TO</span>
+                  <span className="motion-word" style={{ '--delay': '0.04s' }}>WELCOME</span>{' '}
+                  <span className="motion-word" style={{ '--delay': '0.1s' }}>TO</span>
                 </span>
                 <span className="motion-line">
-                  <span className="motion-word motion-glow" style={{ '--delay': '0.2s' }}>EVOLUIR</span>
+                  <span className="motion-word motion-accent-line" style={{ '--delay': '0.16s' }}>EVOLUIR</span>
                 </span>
               </h1>
               <p className="evoluir-flow-desc motion-stagger-3">
-                Where high horology precision converges with clean dermatological science. A sanctuary of touchless perfection crafted for the modern visionary.
+                Discover a new way to apply makeup.<br />Precision airbrush technology, made personal.
               </p>
             </div>
           </section>
         )}
 
-        {/* STEP 1: This is Evo-Air */}
+        {/* STEP 1: Meet EvoAir */}
         {step === 1 && (
-          <section className="evoluir-slide-card animate-fade-slide">
+          <section className="evoluir-slide-card evoluir-slide-split evoluir-split-text-left animate-fade-slide">
             <div className="evoluir-slide-backdrop">
               <div className="evoluir-hardware-glow" />
-              <div className="evoluir-slide-gradient-overlay" />
+              <div className="evoluir-slide-gradient-overlay evoluir-overlay-subtle" />
             </div>
 
-            <div className="evoluir-slide-body">
-              <div className="evoluir-hardware-hero-visual motion-hero-visual">
-                <img src={evoairRender} alt="Evo-Air Hardware" className="evoluir-hardware-img" />
+            <div className="evoluir-split-grid">
+              <div className="evoluir-split-text">
+                <span className="evoluir-flow-eyebrow motion-stagger-1">PRECISION HARDWARE</span>
+                <h1 className="evoluir-flow-title evoluir-title-left motion-hero-text">
+                  <span className="motion-line">
+                    <span className="motion-word" style={{ '--delay': '0.04s' }}>MEET</span>
+                  </span>
+                  <span className="motion-line">
+                    <span className="motion-word motion-accent-line" style={{ '--delay': '0.12s' }}>EVOAIR</span>
+                  </span>
+                </h1>
+                <p className="evoluir-flow-desc evoluir-desc-left motion-stagger-3">
+                  A cordless airbrush designed to deliver foundation in a fine, controlled mist.
+                </p>
               </div>
-              <span className="evoluir-flow-eyebrow motion-stagger-1">PRECISION HARDWARE</span>
-              <h1 className="evoluir-flow-title motion-hero-text">
-                <span className="motion-line">
-                  <span className="motion-word" style={{ '--delay': '0.05s' }}>THIS</span>{' '}
-                  <span className="motion-word" style={{ '--delay': '0.12s' }}>IS</span>
-                </span>
-                <span className="motion-line">
-                  <span className="motion-word motion-glow" style={{ '--delay': '0.2s' }}>EVOAIR</span>
-                </span>
-              </h1>
-              <p className="evoluir-flow-desc motion-stagger-3">
-                Our flagship cordless airbrush device. Using patented micro-mist technology to atomize makeup into a weightless, flawless finish.
-              </p>
+
+              <div className="evoluir-split-visual">
+                <div className="evoluir-hardware-hero-visual motion-hero-visual">
+                  <img src={evoairRender} alt="EvoAir Cordless Airbrush" className="evoluir-hardware-img" />
+                </div>
+              </div>
             </div>
           </section>
         )}
 
-        {/* STEP 2: The Future of Foundation */}
+        {/* STEP 2: Foundation Technology */}
         {step === 2 && (
-          <section className="evoluir-slide-card animate-fade-slide">
+          <section className="evoluir-slide-card evoluir-slide-split evoluir-split-visual-left animate-fade-slide">
             <div className="evoluir-slide-backdrop">
-              <video
-                src={airflowSprayVideo}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="evoluir-video-bg"
-                style={{ opacity: 0.28 }}
-              />
-              <div className="evoluir-slide-gradient-overlay" />
+              <div className="evoluir-tech-glow" />
+              <div className="evoluir-slide-gradient-overlay evoluir-overlay-subtle" />
             </div>
 
-            <div className="evoluir-slide-body">
-              <div className="evoluir-portrait-visual motion-hero-visual">
-                <img src={portrait1} alt="Flawless Skin" className="evoluir-portrait-img" />
+            <div className="evoluir-split-grid evoluir-split-grid-reversed">
+              <div className="evoluir-split-visual">
+                <div className="evoluir-portrait-visual motion-hero-visual">
+                  <img src={halftonePortrait} alt="Micro-Aerosol Foundation Finish" className="evoluir-portrait-img" />
+                </div>
               </div>
-              <span className="evoluir-flow-eyebrow motion-stagger-1">MICRO-AEROSOL ATOMIZATION</span>
-              <h1 className="evoluir-flow-title motion-hero-text">
-                <span className="motion-line">
-                  <span className="motion-word" style={{ '--delay': '0.05s' }}>THE</span>{' '}
-                  <span className="motion-word" style={{ '--delay': '0.1s' }}>FUTURE</span>{' '}
-                  <span className="motion-word" style={{ '--delay': '0.15s' }}>OF</span>
-                </span>
-                <span className="motion-line">
-                  <span className="motion-word motion-glow" style={{ '--delay': '0.22s' }}>FOUNDATION</span>
-                </span>
-              </h1>
-              <p className="evoluir-flow-desc motion-stagger-3">
-                No brushes, no sponges, zero friction. 0.3 micron micro-particles fuse seamlessly with skin keratin for an undetectable, second-skin luminous finish that lasts 18 hours.
-              </p>
+
+              <div className="evoluir-split-text">
+                <span className="evoluir-flow-eyebrow motion-stagger-1">MICRO-AEROSOL TECHNOLOGY</span>
+                <h1 className="evoluir-flow-title evoluir-title-left motion-hero-text">
+                  <span className="motion-line">
+                    <span className="motion-word" style={{ '--delay': '0.04s' }}>FOUNDATION,</span>
+                  </span>
+                  <span className="motion-line">
+                    <span className="motion-word motion-accent-line" style={{ '--delay': '0.12s' }}>REIMAGINED.</span>
+                  </span>
+                </h1>
+                <p className="evoluir-flow-desc evoluir-desc-left motion-stagger-3">
+                  No brushes. No sponges.<br />Just a fine mist of colour for a seamless finish.
+                </p>
+              </div>
             </div>
           </section>
         )}
 
         {/* STEP 3: Exclusive Waitlist Sign Up */}
         {step === 3 && (
-          <section className="evoluir-slide-card animate-fade-slide evoluir-signup-slide">
+          <section className="evoluir-slide-card evoluir-signup-slide animate-fade-slide">
             <div className="evoluir-slide-backdrop">
               <video
                 src={revealVideo}
@@ -337,15 +348,15 @@ export default function EvoluirLanding() {
                 muted
                 playsInline
                 className="evoluir-video-bg"
-                style={{ opacity: 0.22 }}
+                style={{ opacity: 0.16 }}
               />
               <div className="evoluir-slide-gradient-overlay" />
             </div>
 
             <div className="evoluir-slide-body evoluir-signup-body">
-              <span className="evoluir-flow-eyebrow">BATCH 01 PRIVILEGED ACCESS</span>
-              <h1 className="evoluir-flow-title" style={{ marginBottom: '8px' }}>
-                JOIN THE WAITLIST
+              <span className="evoluir-flow-eyebrow">BATCH 01 · EARLY ACCESS</span>
+              <h1 className="evoluir-flow-title evoluir-title-signup">
+                BE THE FIRST
               </h1>
 
               {joinedSuccess || user ? (
@@ -367,14 +378,8 @@ export default function EvoluirLanding() {
               ) : (
                 <div className="evoluir-flow-form-card">
                   <p className="evoluir-form-lead">
-                    Limited to 500 numbered units for global founders and early adopters. Members receive guaranteed first delivery and custom personalization.
+                    Early access to Batch 01 allocation and bespoke monogram engraving.
                   </p>
-
-                  <div className="evoluir-hero-benefits" style={{ justifyContent: 'center', marginBottom: '20px' }}>
-                    <span className="evoluir-benefit-line">Guaranteed Batch 01 Allocation</span>
-                    <span className="evoluir-benefit-sep">·</span>
-                    <span className="evoluir-benefit-line">Bespoke Monogram Engraving</span>
-                  </div>
 
                   {errorMsg && (
                     <div className="auth-modal-error">
@@ -383,42 +388,47 @@ export default function EvoluirLanding() {
                   )}
 
                   <form onSubmit={handleRegisterSubmit} className="evoluir-stepped-form">
-                    <div className="auth-input-group">
-                      <label>Full Name</label>
+                    <div className="evoluir-input-group">
+                      <label htmlFor="waitlist-name">Full name</label>
                       <input
+                        id="waitlist-name"
                         type="text"
                         placeholder="Elena Vance"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         required
                         disabled={submitting}
+                        autoComplete="name"
                       />
                     </div>
 
-                    <div className="auth-input-group">
-                      <label>Email Address</label>
+                    <div className="evoluir-input-group">
+                      <label htmlFor="waitlist-email">Email address</label>
                       <input
+                        id="waitlist-email"
                         type="email"
                         placeholder="elena@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         disabled={submitting}
+                        autoComplete="email"
                       />
                     </div>
 
-                    <div className="auth-input-group">
-                      <label>Mobile Number (India +91)</label>
-                      <div className="auth-phone-input-wrap">
-                        <span className="auth-phone-prefix">+91</span>
+                    <div className="evoluir-input-group">
+                      <label htmlFor="waitlist-phone">Mobile number</label>
+                      <div className="evoluir-phone-input-wrap">
+                        <span className="evoluir-phone-prefix">+91</span>
                         <input
+                          id="waitlist-phone"
                           type="tel"
                           placeholder="9876543210"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                           required
                           disabled={submitting}
-                          style={{ border: 'none', background: 'transparent' }}
+                          autoComplete="tel-national"
                         />
                       </div>
                     </div>
@@ -428,8 +438,8 @@ export default function EvoluirLanding() {
                       className="evoluir-flow-submit-btn"
                       disabled={submitting}
                     >
-                      <span>{submitting ? 'Securing Allocation...' : "Let's Evolve"}</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <span>{submitting ? 'Securing Allocation...' : 'Join the waitlist'}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <line x1="5" y1="12" x2="19" y2="12" />
                         <polyline points="12 5 19 12 12 19" />
                       </svg>
@@ -443,9 +453,9 @@ export default function EvoluirLanding() {
       </main>
 
       {/* 3. Floating Bottom Pill Controller */}
-      <div className="evoluir-flow-controller" role="navigation" aria-label="Slide navigation">
+      <div className="evoluir-flow-controller" role="navigation" aria-label="Chapter navigation">
         <div
-          className="evoluir-controller-pill"
+          className={`evoluir-controller-pill ${step === 3 ? 'is-final' : ''}`}
           style={{ width: pillWidth ? `${pillWidth}px` : 'auto' }}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
@@ -454,42 +464,36 @@ export default function EvoluirLanding() {
             <button
               onClick={handlePrev}
               className={`evoluir-ctrl-back-btn ${step > 0 ? 'visible' : 'hidden'}`}
-              aria-label="Previous page"
+              aria-label="Previous chapter"
               tabIndex={step > 0 ? 0 : -1}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="19" y1="12" x2="5" y2="12" />
                 <polyline points="12 19 5 12 12 5" />
               </svg>
             </button>
-
-            <div className="evoluir-ctrl-step-text">
-              <span key={`num-${step}`} className="evoluir-step-num">{step + 1}</span> / <span>4</span>
-            </div>
 
             {step < 3 ? (
               <button
                 onClick={handleNext}
                 className="evoluir-ctrl-next-btn"
               >
-                {/* Fluid glass loading bar inside the button */}
                 <div
                   className="evoluir-btn-progress-fill"
                   style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
                 />
-
                 <span key={`lbl-${step}`} className="evoluir-ctrl-btn-label">
-                  {step === 0 ? 'This is Evoair' : step === 1 ? 'Future of Foundation' : 'Pre-Order Waitlist'}
+                  {step === 0 ? 'Meet EvoAir' : step === 1 ? 'Discover the technology' : 'Join the waitlist'}
                 </span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
                 </svg>
               </button>
             ) : (
-              <div className="evoluir-ctrl-done-text">
-                Final Step · Founder Access
-              </div>
+              <span className="evoluir-ctrl-back-label" onClick={handlePrev} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handlePrev(); }}>
+                Back
+              </span>
             )}
           </div>
         </div>

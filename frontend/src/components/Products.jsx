@@ -7,6 +7,7 @@ import { AuthNavButton } from './AuthModal';
 import BlackHole from './BlackHole';
 import { NavLogo } from './ButterflyLogo';
 import evoairRender from '../assets/evoair-render.png';
+import evomixHero from '../assets/evomix-hero.png';
 import evofillShell from '../assets/evofill-shell.png';
 import evofillWindowShading from '../assets/evofill-window-shading.png';
 import heroCapsules from '../assets/hero-capsules.png';
@@ -80,7 +81,7 @@ function parseHexColor(hex) {
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
-const EvoDrops360Viewer = ({ progress, onChange, shadeColor }) => {
+const EvoDrops360Viewer = ({ progress, onChange, shadeColor, editorial = false }) => {
   const canvasRef = useRef(null);
   const offscreenRef = useRef(null);
   const targetRef = useRef(progress);
@@ -92,6 +93,7 @@ const EvoDrops360Viewer = ({ progress, onChange, shadeColor }) => {
   const returnTimeoutRef = useRef(null);
   const returnRafRef = useRef(null);
   const dragStateRef = useRef({ active: false, startX: 0, startProgress: 0 });
+  const [hasInteracted, setHasInteracted] = useState(false);
   const totalFrames = evoDropsShellUrls.length;
 
   const cancelReturnToZero = () => {
@@ -239,6 +241,7 @@ const EvoDrops360Viewer = ({ progress, onChange, shadeColor }) => {
 
   const handlePointerDown = (e) => {
     cancelReturnToZero();
+    setHasInteracted(true);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     dragStateRef.current = {
       active: true,
@@ -259,48 +262,78 @@ const EvoDrops360Viewer = ({ progress, onChange, shadeColor }) => {
     scheduleReturnToZero();
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      cancelReturnToZero();
+      setHasInteracted(true);
+      const step = e.key === 'ArrowRight' ? 1 / 24 : -1 / 24;
+      const next = ((progress + step) % 1 + 1) % 1;
+      onChange(next);
+      scheduleReturnToZero();
+    }
+  };
+
   const angle = Math.round(progress * 360);
   const progressPct = progress * 100;
 
   return (
-    <div className="evomix-360">
+    <div className={editorial ? 'evodrops-editorial-360' : 'evomix-360'}>
+      {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
       <div
         className="evomix-360-stage"
+        tabIndex={0}
+        role="slider"
+        aria-label="Rotate EvoDrops bottle"
+        aria-valuemin={0}
+        aria-valuemax={360}
+        aria-valuenow={angle}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
+        onKeyDown={handleKeyDown}
       >
         <canvas
           ref={canvasRef}
           width={480}
           height={720}
-          className="evodrops-360-canvas"
+          className={editorial ? 'evodrops-360-canvas is-editorial' : 'evodrops-360-canvas'}
           aria-label={`EvoDrops 3D view at ${angle} degrees`}
         />
       </div>
 
-      <div className="evomix-360-controls">
-        <div className="evomix-360-meta">
-          <span>Drag or slide to rotate</span>
-          <span>{angle}°</span>
+      {editorial ? (
+        <div className={`evodrops-rotate-hint${hasInteracted ? ' is-faded' : ''}`} aria-hidden={hasInteracted}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a9 9 0 1 1-3.2-6.9" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span>Drag to rotate</span>
         </div>
-        <input
-          type="range"
-          min={0}
-          max={1000}
-          step={1}
-          value={Math.round(progress * 1000)}
-          onChange={(e) => {
-            cancelReturnToZero();
-            onChange(Number(e.target.value) / 1000);
-            scheduleReturnToZero();
-          }}
-          className="evomix-360-slider"
-          style={{ '--slider-pct': `${progressPct}%` }}
-          aria-label="Rotate EvoDrops 3D view"
-        />
-      </div>
+      ) : (
+        <div className="evomix-360-controls">
+          <div className="evomix-360-meta">
+            <span>Drag or slide to rotate</span>
+            <span>{angle}°</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            step={1}
+            value={Math.round(progress * 1000)}
+            onChange={(e) => {
+              cancelReturnToZero();
+              onChange(Number(e.target.value) / 1000);
+              scheduleReturnToZero();
+            }}
+            className="evomix-360-slider"
+            style={{ '--slider-pct': `${progressPct}%` }}
+            aria-label="Rotate EvoDrops 3D view"
+          />
+        </div>
+      )}
     </div>
   );
 };
@@ -335,7 +368,7 @@ function preloadEvoMixFrames(onFirstReady) {
   });
 }
 
-const EvoMix360Viewer = ({ progress, onChange }) => {
+const EvoMix360Viewer = ({ progress, onChange, editorial = false }) => {
   const canvasRef = useRef(null);
   const targetRef = useRef(progress);
   const currentRef = useRef(progress);
@@ -343,6 +376,7 @@ const EvoMix360Viewer = ({ progress, onChange }) => {
   const returnTimeoutRef = useRef(null);
   const returnRafRef = useRef(null);
   const dragStateRef = useRef({ active: false, startX: 0, startProgress: 0 });
+  const [hasInteracted, setHasInteracted] = useState(false);
   const total = evoMixFrames.length;
 
   const cancelReturnToZero = () => {
@@ -432,6 +466,7 @@ const EvoMix360Viewer = ({ progress, onChange }) => {
 
   const handlePointerDown = (e) => {
     cancelReturnToZero();
+    setHasInteracted(true);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     dragStateRef.current = {
       active: true,
@@ -452,46 +487,27 @@ const EvoMix360Viewer = ({ progress, onChange }) => {
     scheduleReturnToZero();
   };
 
-  const angle = Math.round(progress * 360);
-  const progressPct = progress * 100;
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      cancelReturnToZero();
+      setHasInteracted(true);
+      const step = e.key === 'ArrowRight' ? 1 / 24 : -1 / 24;
+      const next = ((progress + step) % 1 + 1) % 1;
+      onChange(next);
+      scheduleReturnToZero();
+    }
+  };
 
   return (
-    <div className="evomix-360">
-      <div
-        className="evomix-360-stage"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-      >
-        <canvas
-          ref={canvasRef}
-          width={540}
-          height={706}
-          className="evomix-360-img"
-          aria-label={`EvoMix 3D view at ${angle} degrees`}
-        />
-      </div>
-
-      <div className="evomix-360-controls">
-        <div className="evomix-360-meta">
-          <span>Drag or slide to rotate</span>
-          <span>{angle}°</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={1000}
-          step={1}
-          value={Math.round(progress * 1000)}
-          onChange={(e) => {
-            cancelReturnToZero();
-            onChange(Number(e.target.value) / 1000);
-            scheduleReturnToZero();
-          }}
-          className="evomix-360-slider"
-          style={{ '--slider-pct': `${progressPct}%` }}
-          aria-label="Rotate EvoMix 3D view"
+    <div className={editorial ? 'evodrops-editorial-360 evomix-carousel' : 'evomix-360 evomix-carousel'}>
+      {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
+      <div className="evomix-carousel-stage">
+        <img
+          src={evomixHero}
+          alt="EvoMix refillable head"
+          className={editorial ? 'evomix-360-img is-editorial evomix-carousel-img' : 'evomix-360-img evomix-carousel-img'}
+          draggable="false"
         />
       </div>
     </div>
@@ -521,7 +537,7 @@ export const CompleteYourKit = () => (
         <p className="ck-acc-desc">
           Want to use your own foundation? Buy our empty, refillable capsules. Pack of 20.
         </p>
-        <div className="ck-acc-price">₹1,799</div>
+        <div className="ck-acc-price">₹2,500</div>
         <MagneticButton className="btn-secondary" style={{ marginTop: '20px' }} href="#evobottles">
           View
         </MagneticButton>
@@ -592,13 +608,14 @@ const AddToCartLabel = ({ added }) => (
 
 const Products = () => {
   const getActiveProductFromHash = () => {
-    if (typeof window === 'undefined') return 'evoair';
+    if (typeof window === 'undefined') return 'all';
     const hash = window.location.hash.toLowerCase();
+    if (hash === '#evoair') return 'evoair';
     if (hash === '#evofills') return 'evofills';
     if (hash === '#evobottles') return 'evobottles';
     if (hash === '#evomix') return 'evomix';
     if (hash === '#evodrops') return 'evodrops';
-    return 'evoair';
+    return 'all';
   };
 
   const [activeProduct, setActiveProduct] = useState(getActiveProductFromHash);
@@ -613,12 +630,34 @@ const Products = () => {
   const [dropsProgress, setDropsProgress] = useState(0);
   const [mixProgress, setMixProgress] = useState(0);
   const [addedProductKey, setAddedProductKey] = useState(null);
+  const [openDropsAccordion, setOpenDropsAccordion] = useState(null);
+  const [shadeCycleIdx, setShadeCycleIdx] = useState(0);
   const addedTimerRef = useRef(null);
+
+  const allCycleShades = fillFormulas.flatMap((formula) => formula.shades);
+  const cycledFillShade = allCycleShades[shadeCycleIdx % allCycleShades.length];
+  const cycledDropsShade = cycledFillShade;
+
+  useEffect(() => {
+    if (activeProduct !== 'all') return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setShadeCycleIdx((prev) => (prev + 1) % allCycleShades.length);
+    }, 1800);
+    return () => clearInterval(timer);
+  }, [activeProduct, allCycleShades.length]);
 
   const triggerAddedFeedback = (key) => {
     setAddedProductKey(key);
     if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
     addedTimerRef.current = setTimeout(() => setAddedProductKey(null), 1800);
+  };
+
+  const handleBuyNow = (item) => {
+    addToCart(item);
+    window.location.href = getAppUrl('cart');
   };
 
   const handleAddEvoMix = (feedbackKey) => {
@@ -660,14 +699,32 @@ const Products = () => {
     const handleHash = () => {
       const prod = getActiveProductFromHash();
       setActiveProduct(prod);
+      if (prod === 'all') {
+        try {
+          const saved = sessionStorage.getItem('shop_all_scroll_y');
+          if (saved) {
+            requestAnimationFrame(() => window.scrollTo(0, Number(saved) || 0));
+          }
+        } catch (_) {}
+      }
     };
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
+  const openProductDetail = (prod) => {
+    try {
+      sessionStorage.setItem('shop_all_scroll_y', String(window.scrollY || 0));
+    } catch (_) {}
+    switchProduct(prod);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const switchProduct = (prod) => {
     setActiveProduct(prod);
-    if (prod === 'evofills') {
+    if (prod === 'all') {
+      window.location.hash = '';
+    } else if (prod === 'evofills') {
       window.location.hash = '#evofills';
     } else if (prod === 'evobottles') {
       window.location.hash = '#evobottles';
@@ -683,8 +740,75 @@ const Products = () => {
   const handleBack = (e) => {
     e?.preventDefault();
     e?.stopPropagation();
+    if (activeProduct !== 'all') {
+      switchProduct('all');
+      return;
+    }
     navigateBack('/');
   };
+
+  const shopAllProducts = [
+    {
+      key: 'evoair',
+      name: 'Evo-Air',
+      description: 'Cordless airbrush device for a weightless, controlled mist.',
+      price: '₹14,999',
+      image: evoairRender,
+      alt: 'Evo-Air cordless airbrush device',
+      imgClass: 'shop-all-img--evoair',
+      actionLabel: addedProductKey === 'shop-evoair' ? 'Added to Bag' : 'Add to Bag',
+      onAction: () => {
+        addToCart({
+          id: 'evo-air-device',
+          name: 'Evo-Air Cordless Device',
+          subtitle: 'Includes EvoMix, Charging Cable, Travel Case, Device Cleaner Liquid & Brush',
+          price: '₹14,999',
+          numericPrice: 14999,
+          image: evoairRender,
+        });
+        triggerAddedFeedback('shop-evoair');
+      },
+    },
+    {
+      key: 'evofills',
+      name: 'EvoFills',
+      description: 'Pre-filled formula cartridges crafted for seamless misting.',
+      price: '₹2,500',
+      image: evofillShell,
+      shadingMask: evofillWindowShading,
+      shadeColor: cycledFillShade?.color,
+      shadeLabel: cycledFillShade?.name,
+      alt: 'EvoFills cartridge',
+      imgClass: 'shop-all-img--evofills',
+      actionLabel: 'Choose Shade',
+      onAction: () => openProductDetail('evofills'),
+    },
+    {
+      key: 'evomix',
+      name: 'EvoMix',
+      description: 'Self-refillable head compatible with the Evo-Air device.',
+      price: '₹1,500',
+      image: evoMixFrames[0],
+      alt: 'EvoMix refillable head',
+      imgClass: 'shop-all-img--evomix',
+      actionLabel: addedProductKey === 'shop-evomix' ? 'Added to Bag' : 'Add to Bag',
+      onAction: () => handleAddEvoMix('shop-evomix'),
+    },
+    {
+      key: 'evodrops',
+      name: 'EvoDrops',
+      description: 'Concentrated 15 ml pigment drops for custom-blended coverage.',
+      price: '₹1,500',
+      image: evoDropsShellUrls[0],
+      shadingMask: evoDropsShadingUrls[0],
+      shadeColor: cycledDropsShade?.color,
+      shadeLabel: cycledDropsShade?.name,
+      alt: 'EvoDrops pigment bottle',
+      imgClass: 'shop-all-img--evodrops',
+      actionLabel: 'Choose Shade',
+      onAction: () => openProductDetail('evodrops'),
+    },
+  ];
 
   return (
     <Layout>
@@ -719,14 +843,124 @@ const Products = () => {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="ck-hero">
+      {/* Shop All vs Individual Product Detail */}
+      {activeProduct === 'all' ? (
+        <main className="shop-all-section">
+          <div className="shop-all-inner">
+            <h1 className="shop-all-heading">Shop Evoluir</h1>
+            <div className="shop-all-grid" role="list">
+              {shopAllProducts.map((product) => (
+                <article key={product.key} className="shop-all-card" role="listitem">
+                  <button
+                    type="button"
+                    className="shop-all-media"
+                    onClick={() => openProductDetail(product.key)}
+                    aria-label={`View ${product.name}`}
+                  >
+                    <div className={`shop-all-img-stage ${product.imgClass}`}>
+                      {product.key === 'evofills' ? (
+                        <svg
+                          viewBox="0 0 724 1024"
+                          className="shop-all-img"
+                          xmlns="http://www.w3.org/2000/svg"
+                          aria-label={product.alt}
+                        >
+                          <defs>
+                            <clipPath id="evofill-window-clip-shop">
+                              <path d="M 342 229 L 323 267 L 320 274 L 318 281 L 313 290 L 300 323 L 300 326 L 288 359 L 280 385 L 278 396 L 275 403 L 275 407 L 268 431 L 265 444 L 258 483 L 255 506 L 255 515 L 253 523 L 252 532 L 252 543 L 250 554 L 248 585 L 249 589 L 253 585 L 274 557 L 302 516 L 331 467 L 338 454 L 339 450 L 343 444 L 347 436 L 350 427 L 352 415 L 352 402 L 350 388 L 348 383 L 348 376 L 346 369 L 343 344 L 341 312 L 341 242 L 342 241 Z" />
+                            </clipPath>
+                          </defs>
+                          <rect
+                            x="0"
+                            y="0"
+                            width="724"
+                            height="1024"
+                            fill={product.shadeColor}
+                            clipPath="url(#evofill-window-clip-shop)"
+                            style={{ transition: 'fill 700ms ease' }}
+                          />
+                          <image
+                            href={evofillShell}
+                            x="0"
+                            y="0"
+                            width="724"
+                            height="1024"
+                          />
+                          <image
+                            href={evofillWindowShading}
+                            x="0"
+                            y="0"
+                            width="724"
+                            height="1024"
+                            style={{ mixBlendMode: 'multiply', opacity: 0.85 }}
+                          />
+                        </svg>
+                      ) : product.key === 'evodrops' ? (
+                        <div className="shop-all-drops-composite">
+                          <div
+                            className="shop-all-drops-fill"
+                            aria-hidden="true"
+                            style={{ backgroundColor: product.shadeColor }}
+                          />
+                          <img
+                            src={product.shadingMask}
+                            alt=""
+                            aria-hidden="true"
+                            className="shop-all-drops-shading"
+                            draggable="false"
+                          />
+                          <img
+                            src={product.image}
+                            alt={product.alt}
+                            className="shop-all-drops-shell"
+                            draggable="false"
+                          />
+                        </div>
+                      ) : (
+                        <img
+                          src={product.image}
+                          alt={product.alt}
+                          className="shop-all-img"
+                          draggable="false"
+                        />
+                      )}
+                    </div>
+                  </button>
+
+                  <div className="shop-all-body">
+                    <button
+                      type="button"
+                      className="shop-all-name"
+                      onClick={() => openProductDetail(product.key)}
+                    >
+                      {product.name}
+                    </button>
+                    <p className="shop-all-desc">{product.description}</p>
+                    <div className="shop-all-footer">
+                      <span className="shop-all-price">{product.price}</span>
+                      <button
+                        type="button"
+                        className={`shop-all-btn${product.actionLabel === 'Added to Bag' ? ' is-added' : ''}`}
+                        onClick={product.onAction}
+                      >
+                        {product.actionLabel}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </main>
+      ) : (
+      <>
+      <section className="ck-hero ck-hero--evodrops">
         <div className="ck-hero-left">
-          {/* Product Switcher Tabs with Animated Sliding Pill */}
-          <div className="ck-product-switch-tabs">
+          {/* Minimal Horizontal Text Product Navigation */}
+          <nav className="ck-product-text-nav" aria-label="Product switcher">
             {[
               { key: 'evoair', label: 'Evo-Air' },
-              { key: 'evofills', label: 'Evo-Fills' },
+              { key: 'evofills', label: 'EvoFills' },
               { key: 'evomix', label: 'EvoMix' },
               { key: 'evodrops', label: 'EvoDrops' },
             ].map(({ key: tabKey, label }) => {
@@ -735,21 +969,22 @@ const Products = () => {
                 <button
                   key={tabKey}
                   type="button"
-                  className={`ck-product-tab-btn ${isActive ? 'is-active' : ''}`}
+                  className={`ck-product-text-tab${isActive ? ' is-active' : ''}`}
                   onClick={() => switchProduct(tabKey)}
+                  aria-current={isActive ? 'page' : undefined}
                 >
+                  <span>{label}</span>
                   {isActive && (
                     <motion.span
-                      layoutId="active-product-pill"
-                      className="ck-pill-active-bg"
-                      transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                      layoutId="active-product-underline"
+                      className="ck-product-text-underline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
                     />
                   )}
-                  <span className="ck-tab-btn-text">{label}</span>
                 </button>
               );
             })}
-          </div>
+          </nav>
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -760,10 +995,11 @@ const Products = () => {
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
               {activeProduct === 'evofills' ? (
-                <>
-                  <div className="ck-title">Evo-Fills</div>
-                  <div className="ck-subtitle-line">Blush Beyond Beauty</div>
-                  <div className="ck-mobile-product-visual">
+                <div className="ed-editorial-info">
+                  <h1 className="ed-title">EVOFILLS</h1>
+                  <p className="ed-tagline">Blush beyond beauty.</p>
+
+                  <div className="ck-mobile-product-visual ed-mobile-visual">
                     <div className="evofill-interactive-wrapper">
                       <svg
                         viewBox="0 0 724 1024"
@@ -802,65 +1038,78 @@ const Products = () => {
                       </svg>
                     </div>
                   </div>
-                  <p className="ck-desc">
-                    Formulated for airbrush precision, this liquid blush lays down controlled, even color with every pass. The weightless texture settles cleanly into skin for a soft, diffused flush with an airbrushed finish.
-                  </p>
-                  <div className="ck-price-block">
-                    <span className="ck-price">{selectedFormula.price}</span>
-                    <span className="ck-price-note">{selectedFormula.note} · Free shipping</span>
+
+                  <div className="ed-price-row">
+                    <span className="ed-price">{selectedFormula.price}</span>
+                    <span className="ed-volume">· 15 ml</span>
                   </div>
-                  <div className="ck-option-panel ck-fill-selector">
-                    <div className="ck-option-kicker">Choose Formula</div>
-                    <div className="ck-segment-row">
-                      {fillFormulas.map(formula => {
+
+                  <p className="ed-desc">
+                    Formulated for airbrush precision, this liquid blush lays down controlled, even color with every pass.
+                  </p>
+
+                  <div className="ed-selector-group">
+                    <div className="ed-section-label">Formula</div>
+                    <div className="ed-formula-row" role="radiogroup" aria-label="Choose formula">
+                      {fillFormulas.map((formula) => {
                         const isSelected = selectedFormulaId === formula.id;
                         return (
                           <button
                             key={formula.id}
                             type="button"
-                            className={`ck-segment-choice${isSelected ? ' is-selected' : ''}`}
+                            role="radio"
+                            aria-checked={isSelected}
+                            className={`ed-formula-btn${isSelected ? ' is-selected' : ''}`}
                             onClick={() => setSelectedFormulaId(formula.id)}
-                            aria-pressed={isSelected}
                           >
-                            {isSelected && (
-                              <motion.span
-                                layoutId="active-formula-pill"
-                                className="ck-pill-active-bg"
-                                transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                              />
-                            )}
-                            <span className="ck-tab-btn-text">{formula.name}</span>
+                            {formula.name}
                           </button>
                         );
                       })}
                     </div>
-                    <div className="ck-option-kicker">Choose Shade</div>
-                    <div className="ck-shade-grid">
-                      {selectedFormula.shades.map(shade => (
-                        <button
-                          key={shade.code}
-                          type="button"
-                          className={`ck-shade-choice${selectedShade.code === shade.code ? ' is-selected' : ''}`}
-                          onClick={() => setSelectedShadeByFormula(prev => ({ ...prev, [selectedFormulaId]: shade }))}
-                          aria-pressed={selectedShade.code === shade.code}
-                        >
-                          <span className="ck-shade-swatch" style={{ '--swatch': shade.color }} />
-                          <span className="ck-shade-copy">
-                            <span className="ck-shade-code">{shade.code}</span>
-                            <span className="ck-shade-name">{shade.name}</span>
-                          </span>
-                        </button>
-                      ))}
+                  </div>
+
+                  <div className="ed-selector-group">
+                    <div className="ed-section-label ed-shade-readout">
+                      <span>Shade</span>
+                      <span className="ed-shade-dash">—</span>
+                      <span className="ed-shade-active-name">
+                        {selectedShade.code} {selectedShade.name}
+                      </span>
                     </div>
-                    <div className="ck-selection-summary">
-                      Selected: {selectedFormula.name} · {selectedShade.code} {selectedShade.name}
+                    <div className="ed-swatch-row" role="radiogroup" aria-label="Choose shade">
+                      {selectedFormula.shades.map((shade) => {
+                        const isSelected = selectedShade.code === shade.code;
+                        return (
+                          <button
+                            key={shade.code}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            aria-label={`${shade.code} ${shade.name}`}
+                            className={`ed-swatch-btn${isSelected ? ' is-selected' : ''}`}
+                            style={{ '--swatch': shade.color }}
+                            onClick={() =>
+                              setSelectedShadeByFormula((prev) => ({
+                                ...prev,
+                                [selectedFormulaId]: shade,
+                              }))
+                            }
+                          >
+                            <span className="ed-swatch-tooltip" aria-hidden="true">
+                              {shade.code} {shade.name}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                  <div className="ck-hero-actions">
-                    <MagneticButton
-                      className={`btn-primary${addedProductKey === 'evofills' ? ' is-added' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
+
+                  <div className="ed-cta-row">
+                    <button
+                      type="button"
+                      className={`ed-add-to-bag-btn${addedProductKey === 'evofills' ? ' is-added' : ''}`}
+                      onClick={() => {
                         const numPrice = parseInt(selectedFormula.price.replace(/[^\d]/g, ''), 10) || 2800;
                         addToCart({
                           id: `evofills-${selectedFormula.id}-${selectedShade.code}`,
@@ -879,18 +1128,31 @@ const Products = () => {
                       }}
                     >
                       <AddToCartLabel added={addedProductKey === 'evofills'} />
-                    </MagneticButton>
-                    <MagneticButton
-                      className="btn-secondary"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        switchProduct('evoair');
+                    </button>
+                    <button
+                      type="button"
+                      className="ed-buy-now-btn"
+                      onClick={() => {
+                        const numPrice = parseInt(selectedFormula.price.replace(/[^\d]/g, ''), 10) || 2800;
+                        handleBuyNow({
+                          id: `evofills-${selectedFormula.id}-${selectedShade.code}`,
+                          name: `Evo-Fills Refill (${selectedFormula.name})`,
+                          subtitle: `Shade: ${selectedShade.code} ${selectedShade.name} · 1 Pre-filled EvoFill`,
+                          formulaId: selectedFormula.id,
+                          formulaName: selectedFormula.name,
+                          shadeCode: selectedShade.code,
+                          shadeName: selectedShade.name,
+                          shadeSwatch: selectedShade.color,
+                          price: selectedFormula.price,
+                          numericPrice: numPrice,
+                          image: evofillShell,
+                        });
                       }}
                     >
-                      View Device (Evo-Air)
-                    </MagneticButton>
+                      Buy Now
+                    </button>
                   </div>
-                </>
+                </div>
               ) : activeProduct === 'evobottles' ? (
                 <>
                   <div className="ck-title">Evo-Bottles</div>
@@ -906,7 +1168,7 @@ const Products = () => {
                     Professional-grade, empty, and reusable refill capsules for your Evo-Air device. Mix your own foundations, serums, or sunscreens and transform them into a micro-fine airbrush mist for a flawless finish.
                   </p>
                   <div className="ck-price-block">
-                    <span className="ck-price">₹1,799</span>
+                    <span className="ck-price">₹2,500</span>
                     <span className="ck-price-note">Pack of 20 · Free shipping</span>
                   </div>
                   <div className="ck-option-panel ck-fill-selector">
@@ -959,14 +1221,30 @@ const Products = () => {
                           id: 'evo-bottles-empty-pack',
                           name: 'Evo-Bottles Refill Capsules',
                           subtitle: 'Pack of 20 empty refillable capsules',
-                          price: '₹1,799',
-                          numericPrice: 1799,
+                          price: '₹2,500',
+                          numericPrice: 2500,
                           image: heroCapsules,
                         });
                         triggerAddedFeedback('evobottles');
                       }}
                     >
                       <AddToCartLabel added={addedProductKey === 'evobottles'} />
+                    </MagneticButton>
+                    <MagneticButton
+                      className="btn-secondary"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleBuyNow({
+                          id: 'evo-bottles-empty-pack',
+                          name: 'Evo-Bottles Refill Capsules',
+                          subtitle: 'Pack of 20 empty refillable capsules',
+                          price: '₹2,500',
+                          numericPrice: 2500,
+                          image: heroCapsules,
+                        });
+                      }}
+                    >
+                      Buy Now
                     </MagneticButton>
                     <MagneticButton
                       className="btn-secondary"
@@ -980,158 +1258,222 @@ const Products = () => {
                   </div>
                 </>
               ) : activeProduct === 'evomix' ? (
-                <>
-                  <div className="ck-title">EvoMix</div>
-                  <div className="ck-subtitle-line">Any Formula. Airbrush Precision.</div>
-                  <div className="ck-mobile-product-visual">
+                <div className="ed-editorial-info">
+                  <h1 className="ed-title">EVOMIX</h1>
+                  <p className="ed-tagline">Any formula. Airbrush precision.</p>
+
+                  <div className="ck-mobile-product-visual ed-mobile-visual">
                     <EvoMix360Viewer
                       progress={mixProgress}
                       onChange={setMixProgress}
+                      editorial
                     />
                   </div>
-                  <p className="ck-desc">
-                    <strong style={{ color: '#fff', fontWeight: 600 }}>Your formula. Your way.</strong>{' '}
-                    EvoMix is the refillable head that comes with every EvoAir. Open the top, pour in your own product, and spray. It&apos;s the freedom to use the shade and formula you already love, with the precision of an airbrush.
-                  </p>
-                  <div className="ck-price-block">
-                    <span className="ck-price">₹1,500</span>
-                    <span className="ck-price-note">Included with EvoAir · Available standalone</span>
+
+                  <div className="ed-price-row">
+                    <span className="ed-price">₹1,500</span>
+                    <span className="ed-volume">· Included with EvoAir</span>
                   </div>
-                  <div className="ck-hero-actions">
-                    <MagneticButton
-                      className={`btn-primary${addedProductKey === 'evomix' ? ' is-added' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleAddEvoMix('evomix');
-                      }}
+
+                  <p className="ed-desc">
+                    The self-refillable head for EvoAir. Open the top, pour in your own compatible formula or EvoDrops, and spray.
+                  </p>
+
+                  <div className="ed-cta-row">
+                    <button
+                      type="button"
+                      className={`ed-add-to-bag-btn${addedProductKey === 'evomix' ? ' is-added' : ''}`}
+                      onClick={() => handleAddEvoMix('evomix')}
                     >
                       <AddToCartLabel added={addedProductKey === 'evomix'} />
-                    </MagneticButton>
-                    <MagneticButton
-                      className="btn-secondary"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        switchProduct('evodrops');
-                      }}
+                    </button>
+                    <button
+                      type="button"
+                      className="ed-buy-now-btn"
+                      onClick={() =>
+                        handleBuyNow({
+                          id: 'evomix',
+                          name: 'EvoMix Refillable Head',
+                          subtitle: 'Self-refillable top · Compatible with EvoAir',
+                          price: '₹1,500',
+                          numericPrice: 1500,
+                          image: evoMixFrames[0],
+                        })
+                      }
                     >
-                      Explore EvoDrops
-                    </MagneticButton>
+                      Buy Now
+                    </button>
                   </div>
-                </>
+                </div>
               ) : activeProduct === 'evodrops' ? (
-                <>
-                  <div className="ck-title">EvoDrops</div>
-                  <div className="ck-subtitle-line">Calibrated Coverage. Formulated for Air.</div>
-                  <div className="ck-mobile-product-visual">
+                <div className="ed-editorial-info">
+                  <h1 className="ed-title">EVODROPS</h1>
+                  <p className="ed-tagline">Skin Perfect</p>
+
+                  <div className="ck-mobile-product-visual ed-mobile-visual">
                     <EvoDrops360Viewer
                       progress={dropsProgress}
                       onChange={setDropsProgress}
                       shadeColor={selectedDropsShade.color}
+                      editorial
                     />
                   </div>
-                  <p className="ck-desc">
-                    <strong style={{ color: '#fff', fontWeight: 600 }}>Pour once. Spray flawless.</strong>{' '}
-                    EvoDrops is how EvoAir stays full. Each 15 ml bottle holds liquid color formulated for your device, with a level window so you can see exactly how much is left. Shake well, pour into EvoMix, and spray.
-                  </p>
-                  <div className="ck-price-block">
-                    <span className="ck-price">₹1,500</span>
-                    <span className="ck-price-note">15 ml per EvoDrop · Made for EvoMix</span>
+
+                  <div className="ed-price-row">
+                    <span className="ed-price">₹1,500</span>
+                    <span className="ed-volume">· 15 ml</span>
                   </div>
-                  <div className="ck-option-panel ck-fill-selector">
-                    <div className="ck-option-kicker">Choose Formula</div>
-                    <div className="ck-segment-row">
-                      {fillFormulas.map(formula => {
+
+                  <p className="ed-desc">
+                    Liquid pigment tuned for EvoAir&apos;s micro-mist, with a side level window to track every drop.
+                  </p>
+
+                  <div className="ed-selector-group">
+                    <div className="ed-section-label">Formula</div>
+                    <div className="ed-formula-row" role="radiogroup" aria-label="Choose formula">
+                      {fillFormulas.map((formula) => {
                         const isSelected = selectedDropsFormulaId === formula.id;
                         return (
                           <button
                             key={formula.id}
                             type="button"
-                            className={`ck-segment-choice${isSelected ? ' is-selected' : ''}`}
+                            role="radio"
+                            aria-checked={isSelected}
+                            className={`ed-formula-btn${isSelected ? ' is-selected' : ''}`}
                             onClick={() => setSelectedDropsFormulaId(formula.id)}
-                            aria-pressed={isSelected}
                           >
-                            {isSelected && (
-                              <motion.span
-                                layoutId="active-drops-formula-pill"
-                                className="ck-pill-active-bg"
-                                transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                              />
-                            )}
-                            <span className="ck-tab-btn-text">{formula.name}</span>
+                            {formula.name}
                           </button>
                         );
                       })}
                     </div>
-                    <div className="ck-option-kicker">Choose Shade ({selectedDropsFormula.shades.length})</div>
-                    <div className="ck-shade-grid">
-                      {selectedDropsFormula.shades.map((shade) => (
-                        <button
-                          key={shade.code}
-                          type="button"
-                          className={`ck-shade-choice${selectedDropsShade.code === shade.code ? ' is-selected' : ''}`}
-                          onClick={() => setSelectedDropsShadeByFormula(prev => ({ ...prev, [selectedDropsFormulaId]: shade }))}
-                          aria-pressed={selectedDropsShade.code === shade.code}
-                        >
-                          <span className="ck-shade-swatch" style={{ '--swatch': shade.color }} />
-                          <span className="ck-shade-copy">
-                            <span className="ck-shade-code">{shade.code}</span>
-                            <span className="ck-shade-name">{shade.name}</span>
-                          </span>
-                        </button>
-                      ))}
+                  </div>
+
+                  <div className="ed-selector-group">
+                    <div className="ed-section-label ed-shade-readout">
+                      <span>Shade</span>
+                      <span className="ed-shade-dash">—</span>
+                      <span className="ed-shade-active-name">
+                        {selectedDropsShade.code} {selectedDropsShade.name}
+                      </span>
                     </div>
-                    <div className="ck-selection-summary">
-                      Selected: {selectedDropsFormula.name} · {selectedDropsShade.code} {selectedDropsShade.name} · Shake well before use
+                    <div className="ed-swatch-row" role="radiogroup" aria-label="Choose shade">
+                      {selectedDropsFormula.shades.map((shade) => {
+                        const isSelected = selectedDropsShade.code === shade.code;
+                        return (
+                          <button
+                            key={shade.code}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            aria-label={`${shade.code} ${shade.name}`}
+                            className={`ed-swatch-btn${isSelected ? ' is-selected' : ''}`}
+                            style={{ '--swatch': shade.color }}
+                            onClick={() =>
+                              setSelectedDropsShadeByFormula((prev) => ({
+                                ...prev,
+                                [selectedDropsFormulaId]: shade,
+                              }))
+                            }
+                          >
+                            <span className="ed-swatch-tooltip" aria-hidden="true">
+                              {shade.code} {shade.name}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                  <div className="ck-hero-actions">
-                    <MagneticButton
-                      className={`btn-primary${addedProductKey === 'evodrops' ? ' is-added' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleAddEvoDrops('evodrops');
-                      }}
+
+                  <div className="ed-cta-row">
+                    <button
+                      type="button"
+                      className={`ed-add-to-bag-btn${addedProductKey === 'evodrops' ? ' is-added' : ''}`}
+                      onClick={() => handleAddEvoDrops('evodrops')}
                     >
-                      <AddToCartLabel added={addedProductKey === 'evodrops'} />
-                    </MagneticButton>
-                    <MagneticButton
-                      className="btn-secondary"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        switchProduct('evoair');
-                      }}
+                      <AnimatePresence mode="wait" initial={false}>
+                        {addedProductKey === 'evodrops' ? (
+                          <motion.span
+                            key="added"
+                            className="ed-cta-inner"
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.18 }}
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span>Added to Bag</span>
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="default"
+                            className="ed-cta-inner"
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.18 }}
+                          >
+                            <span>Add to Bag</span>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </button>
+                    <button
+                      type="button"
+                      className="ed-buy-now-btn"
+                      onClick={() =>
+                        handleBuyNow({
+                          id: `evodrops-${selectedDropsFormula.id}-${selectedDropsShade.code}`,
+                          name: `EvoDrops (${selectedDropsFormula.name})`,
+                          subtitle: `Shade: ${selectedDropsShade.code} ${selectedDropsShade.name} · 15 ml`,
+                          formulaId: selectedDropsFormula.id,
+                          formulaName: selectedDropsFormula.name,
+                          shadeCode: selectedDropsShade.code,
+                          shadeName: selectedDropsShade.name,
+                          shadeSwatch: selectedDropsShade.color,
+                          price: '₹1,500',
+                          numericPrice: 1500,
+                          image: evoDropsShellUrls[0],
+                        })
+                      }
                     >
-                      View Device (Evo-Air)
-                    </MagneticButton>
+                      Buy Now
+                    </button>
                   </div>
-                </>
+                </div>
               ) : (
-                <>
-                  <div className="ck-title">Evo-Air</div>
-                  <div className="ck-subtitle-line">The Future of Flawless Skin.</div>
-                  <div className="ck-mobile-product-visual">
+                <div className="ed-editorial-info">
+                  <h1 className="ed-title">EVO-AIR</h1>
+                  <p className="ed-tagline">The future of flawless skin.</p>
+
+                  <div className="ck-mobile-product-visual ed-mobile-visual">
                     <img
                       src={evoairRender}
                       alt="Evo-Air Product"
                       className="ck-product-img"
                     />
                   </div>
-                  <p className="ck-desc">
-                    Our flagship cordless airbrush device. Using patented micro-mist technology, Evo-Air atomizes makeup into a weightless, flawless finish that looks like natural skin. No brushes, no sponges, no contamination.
-                  </p>
-                  <div className="ck-price-block">
-                    <span className="ck-price">₹14,999</span>
-                    <span className="ck-price-note">Includes Device, Charging Cable, Case & EvoMix · Free shipping</span>
+
+                  <div className="ed-price-row">
+                    <span className="ed-price">₹14,999</span>
+                    <span className="ed-volume">· Includes EvoMix, Cable, Case, Device Cleaner Liquid &amp; Brush</span>
                   </div>
-                  <div className="ck-hero-actions">
-                    <MagneticButton
-                      className={`btn-primary${addedProductKey === 'evoair' ? ' is-added' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
+
+                  <p className="ed-desc">
+                    Our flagship cordless airbrush device. Micro-mist technology atomizes makeup into a weightless finish with zero brushes or sponges.
+                  </p>
+
+                  <div className="ed-cta-row">
+                    <button
+                      type="button"
+                      className={`ed-add-to-bag-btn${addedProductKey === 'evoair' ? ' is-added' : ''}`}
+                      onClick={() => {
                         addToCart({
                           id: 'evo-air-device',
                           name: 'Evo-Air Cordless Device',
-                          subtitle: 'Includes EvoMix, Charging Cable & Travel Case',
+                          subtitle: 'Includes EvoMix, Charging Cable, Travel Case, Device Cleaner Liquid & Brush',
                           price: '₹14,999',
                           numericPrice: 14999,
                           image: evoairRender,
@@ -1140,18 +1482,25 @@ const Products = () => {
                       }}
                     >
                       <AddToCartLabel added={addedProductKey === 'evoair'} />
-                    </MagneticButton>
-                    <MagneticButton
-                      className="btn-secondary"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        switchProduct('evofills');
-                      }}
+                    </button>
+                    <button
+                      type="button"
+                      className="ed-buy-now-btn"
+                      onClick={() =>
+                        handleBuyNow({
+                          id: 'evo-air-device',
+                          name: 'Evo-Air Cordless Device',
+                          subtitle: 'Includes EvoMix, Charging Cable, Travel Case, Device Cleaner Liquid & Brush',
+                          price: '₹14,999',
+                          numericPrice: 14999,
+                          image: evoairRender,
+                        })
+                      }
                     >
-                      Browse Evo-Fills
-                    </MagneticButton>
+                      Buy Now
+                    </button>
                   </div>
-                </>
+                </div>
               )}
             </motion.div>
           </AnimatePresence>
@@ -1221,12 +1570,14 @@ const Products = () => {
                 <EvoMix360Viewer
                   progress={mixProgress}
                   onChange={setMixProgress}
+                  editorial
                 />
               ) : activeProduct === 'evodrops' ? (
                 <EvoDrops360Viewer
                   progress={dropsProgress}
                   onChange={setDropsProgress}
                   shadeColor={selectedDropsShade.color}
+                  editorial
                 />
               ) : (
                 <img
@@ -1240,158 +1591,105 @@ const Products = () => {
         </div>
       </section>
 
-      {activeProduct === 'evomix' ? (
-        <>
-          <section className="ck-includes">
-            <div className="ck-tech-header">
-              <div className="ck-tech-title">WHY EVOMIX</div>
-            </div>
-            <div className="ck-advantage-list">
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Included with EvoAir:</strong> it comes in the box, ready to use.</span>
+      <section className="ed-details-section">
+        <div className="ed-accordion-list">
+          {(activeProduct === 'evodrops'
+            ? [
+                {
+                  title: 'Product details',
+                  body: '15 ml glass dropper bottle with a side level window and milliliter markings so you can see exactly how much formula remains. Purple label with subtle butterfly detailing.',
+                },
+                {
+                  title: 'How to use',
+                  body: 'Shake well before use. Open the top of your EvoMix head, pour in EvoDrops, close securely, and select low, medium, or high airflow on your EvoAir device.',
+                },
+                {
+                  title: 'Ingredients',
+                  body: 'Full ingredient disclosure coming soon. Formulated specifically for smooth micro-mist atomization.',
+                },
+                {
+                  title: 'Compatibility',
+                  body: 'Made for EvoAir with the EvoMix refillable head. Available across all 20 Foundation, Blush, and Highlighter shades.',
+                },
+              ]
+            : activeProduct === 'evomix'
+              ? [
+                  {
+                    title: 'Product details',
+                    body: 'Self-refillable top head included with every EvoAir device and available standalone. Finished in a clean gloss that matches EvoAir.',
+                  },
+                  {
+                    title: 'How to use',
+                    body: 'Open the top of EvoMix, pour in your compatible liquid formula or EvoDrops (shake well first), close, attach to EvoAir, and choose your airflow speed.',
+                  },
+                  {
+                    title: 'Compatibility',
+                    body: 'Pairs with EvoDrops and compatible liquid foundations, blushes, and highlighters across low, medium, and high EvoAir airflow speeds.',
+                  },
+                ]
+              : activeProduct === 'evofills'
+                ? [
+                    {
+                      title: 'Product details',
+                      body: '15 ml pre-filled airbrush liquid formula capsule engineered for controlled, even color delivery with zero brushes or sponges.',
+                    },
+                    {
+                      title: 'How to use',
+                      body: 'Snap your selected Evo-Fills capsule into EvoAir, power on, and apply in light passes from 4–6 inches away.',
+                    },
+                    {
+                      title: 'Compatibility',
+                      body: 'Designed exclusively for the Evo-Air cordless device across Foundation, Blush, and Highlighter formulas.',
+                    },
+                  ]
+                : [
+                    {
+                      title: 'Product details',
+                      body: 'Cordless micro-mist airbrush device with 3-speed customizable airflow control, whisper-quiet motor, and USB-C fast charging. Includes EvoMix, charging cable, and travel case.',
+                    },
+                    {
+                      title: 'How to use',
+                      body: 'Attach EvoMix or an Evo-Fills capsule, select low, medium, or high airflow, and mist evenly in smooth passes for a weightless finish.',
+                    },
+                    {
+                      title: 'Compatibility',
+                      body: 'Works with Evo-Fills pre-filled capsules, EvoMix self-refillable head, and EvoDrops liquid formulas.',
+                    },
+                  ]
+          ).map((item, idx) => {
+            const isOpen = openDropsAccordion === idx;
+            return (
+              <div key={`${activeProduct}-${item.title}`} className="ed-accordion-item">
+                <button
+                  type="button"
+                  className="ed-accordion-trigger"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenDropsAccordion(isOpen ? null : idx)}
+                >
+                  <span>{item.title}</span>
+                  <span className="ed-accordion-plus" aria-hidden="true">
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <p className="ed-accordion-body">{item.body}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Self-refillable:</strong> open the top and pour in your own product.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Your choice of formula:</strong> use EvoDrops for a formula made for the device, or bring your own.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>One device, your whole routine:</strong> pair it with EvoAir&apos;s low, medium and high airflow speeds.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Made to feel premium:</strong> a clean, glossy finish that matches your EvoAir.</span>
-              </div>
-            </div>
-          </section>
-
-          <section className="ck-accessories">
-            <div className="ck-section-headline">How to use EvoMix</div>
-            <div className="ck-acc-grid">
-              <div className="ck-acc-card">
-                <div className="ck-acc-number">01</div>
-                <div className="ck-acc-name">Open.</div>
-                <p className="ck-acc-desc">Open the top of EvoMix.</p>
-              </div>
-              <div className="ck-acc-card">
-                <div className="ck-acc-number">02</div>
-                <div className="ck-acc-name">Pour.</div>
-                <p className="ck-acc-desc">Add your product. Shake well first if it&apos;s EvoDrops.</p>
-              </div>
-              <div className="ck-acc-card">
-                <div className="ck-acc-number">03</div>
-                <div className="ck-acc-name">Spray.</div>
-                <p className="ck-acc-desc">Close it, attach it to EvoAir, and choose your airflow speed.</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="ck-includes">
-            <div style={{ padding: 'clamp(24px, 4vh, 48px) 0 clamp(64px, 9vh, 104px)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
-              <p className="ck-desc" style={{ margin: 0, textAlign: 'center' }}>
-                Fill it. Spray it. Make it yours.
-              </p>
-              <MagneticButton
-                className={`btn-primary${addedProductKey === 'evomix-bottom' ? ' is-added' : ''}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleAddEvoMix('evomix-bottom');
-                }}
-              >
-                <AddToCartLabel added={addedProductKey === 'evomix-bottom'} />
-              </MagneticButton>
-            </div>
-          </section>
-        </>
-      ) : activeProduct === 'evodrops' ? (
-        <>
-          <section className="ck-includes">
-            <div className="ck-tech-header">
-              <div className="ck-tech-title">WHY EVODROPS</div>
-            </div>
-            <div className="ck-advantage-list">
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Made for EvoAir:</strong> holds a formula tuned for the airbrush.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Level window:</strong> see your formula level at a glance, with ml marks.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>15 ml, made to be kept:</strong> a compact bottle that suits your vanity.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>All Evo-Fills shades:</strong> available in every Foundation, Blush, and Highlighter shade so everyone finds a match.</span>
-              </div>
-              <div className="ck-advantage-item">
-                <span><strong style={{ color: '#fff' }}>Designed to be seen:</strong> a solid purple label with a faint butterfly.</span>
-              </div>
-            </div>
-          </section>
-
-          <section className="ck-accessories">
-            <div className="ck-section-headline">How to refill</div>
-            <div className="ck-acc-grid">
-              <div className="ck-acc-card">
-                <div className="ck-acc-number">01</div>
-                <div className="ck-acc-name">Shake well.</div>
-                <p className="ck-acc-desc">Always shake before use.</p>
-              </div>
-              <div className="ck-acc-card">
-                <div className="ck-acc-number">02</div>
-                <div className="ck-acc-name">Open EvoMix.</div>
-                <p className="ck-acc-desc">Open the top of your EvoAir.</p>
-              </div>
-              <div className="ck-acc-card">
-                <div className="ck-acc-number">03</div>
-                <div className="ck-acc-name">Pour and spray.</div>
-                <p className="ck-acc-desc">Pour in your EvoDrops, close, and choose low, medium or high airflow.</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="ck-includes">
-            <div className="ck-tech-header">
-              <div className="ck-tech-title">THE DETAILS</div>
-            </div>
-            <div className="ck-advantage-list">
-              <div className="ck-advantage-item">Size: 15 ml</div>
-              <div className="ck-advantage-item">Made for: EvoAir</div>
-              <div className="ck-advantage-item">Shades: 20 (All Evo-Fills shades)</div>
-              <div className="ck-advantage-item">Usage: Shake well before use</div>
-              <div className="ck-advantage-item">Ingredients: Coming soon</div>
-              <div className="ck-advantage-item">Price: ₹1,500</div>
-            </div>
-            <div style={{ marginTop: '56px', paddingBottom: 'clamp(64px, 9vh, 104px)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
-              <p className="ck-desc" style={{ margin: 0, textAlign: 'center' }}>
-                Keep EvoAir full, keep your finish flawless.
-              </p>
-              <MagneticButton
-                className={`btn-primary${addedProductKey === 'evodrops-bottom' ? ' is-added' : ''}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleAddEvoDrops('evodrops-bottom');
-                }}
-              >
-                <AddToCartLabel added={addedProductKey === 'evodrops-bottom'} />
-              </MagneticButton>
-            </div>
-          </section>
-        </>
-      ) : (
-        <section className="ck-includes">
-          <div className="ck-tech-header">
-            <div className="ck-tech-title">THE TECH</div>
-          </div>
-
-          <div className="ck-advantage-list">
-            <div className="ck-advantage-item">3-Speed customizable airflow control</div>
-            <div className="ck-advantage-item">Whisper-quiet motor technology</div>
-            <div className="ck-advantage-item">USB-C Fast Charging</div>
-            <div className="ck-advantage-item">Ergonomic, lightweight design</div>
-            <div className="ck-advantage-item">Zero-touch hygienic application</div>
-            <div className="ck-advantage-item">Dermatologist recommended technique</div>
-          </div>
-        </section>
+            );
+          })}
+        </div>
+      </section>
+      </>
       )}
 
       {/* Full Size Black Hole Footer */}

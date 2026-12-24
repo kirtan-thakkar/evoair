@@ -14,7 +14,6 @@ import Plasma from './components/Plasma'; // Unused
 import ModelViewer from './components/ModelViewer';
 import Masonry from './components/Masonry';
 import AccordionGallery from './components/AccordionGallery';
-import MagicRings from './components/MagicRings';
 import BlackHole from './components/BlackHole';
 import { ButterflyLogo, NavLogo } from './components/ButterflyLogo';
 import pricingImage from './assets/product-pricing.png';
@@ -25,9 +24,12 @@ import texture2 from './assets/texture2.png';
 import heroCapsules from './assets/hero-capsules.png';
 import portrait1 from './assets/portrait1.png';
 import evoairRender from './assets/evoair-render.png';
+import trioEvoAir from './assets/trio-evoair.png';
+import iconWaitlist from './assets/icon-waitlist.png';
+import trioEvoMix from './assets/trio-evomix.png';
+import trioEvoFills from './assets/trio-evofills.png';
 import ShinyText from './components/ShinyText';
 import revealVideo from './assets/reveal-video.mp4';
-import CardSwap, { Card } from './components/CardSwap';
 import Products from './components/Products';
 import Cart from './components/Cart';
 import CartNavButton from './components/CartIcon';
@@ -51,39 +53,25 @@ const TECH_ACCORDION_ITEMS = [
     alt: '38dB acoustic dampening'
   },
   {
-    image: spray1,
-    value: '0.1',
-    unit: 'mm',
-    label: 'Mist particle precision',
-    alt: '0.1mm micro-atomization'
-  },
-  {
     image: evoairRender,
-    value: '4',
-    unit: 'hr',
+    value: '60',
+    unit: 'mins',
     label: 'Full charge autonomy',
-    alt: '4hr wireless runtime'
+    alt: '60 mins wireless runtime'
   },
   {
     image: texture2,
     value: 'Dual',
-    unit: 'Flow™',
+    unit: 'Flow',
     label: 'Air & formula precision controller',
-    alt: 'DualFlow™ aerodynamics'
+    alt: 'DualFlow aerodynamics'
   },
   {
     image: portrait1,
     value: '3',
-    unit: 'sec',
+    unit: 'mins',
     label: 'To flawless finish',
-    alt: '3sec finish'
-  },
-  {
-    image: heroCapsules,
-    value: 'IP',
-    unit: '54',
-    label: 'Water & dust sealed',
-    alt: 'IP54 sealed titanium'
+    alt: '3 mins finish'
   }
 ];
 
@@ -500,34 +488,43 @@ const MainApp = () => {
           <Iridescence />
         </div>
 
-        {/* Navigation */}
+        {/* Navigation — Celestial Horizon */}
         <nav
-          className="luxury-nav"
+          className="luxury-nav nav-horizon"
           style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(-10px)' }}
         >
-          <NavLogo href="#" ariaLabel="Evoluir Home" />
+          <div className="nav-horizon-brand">
+            <NavLogo href="#" ariaLabel="Evoluir Home" />
+          </div>
 
-          <div className="nav-actions-cluster">
-            <MagneticButton
-              href={getAppUrl('evoluir')}
-              className="nav-btn-browse"
-              style={{
-                background: 'rgba(242, 76, 39, 0.12)',
-                borderColor: 'rgba(242, 76, 39, 0.35)',
-                color: '#ff8066'
-              }}
-            >
-              Waitlist
-            </MagneticButton>
-            <MagneticButton
-              href={getAppUrl('products')}
-              className="nav-btn-browse"
-              onClick={() => saveNavigationSource()}
-            >
-              Shop
-            </MagneticButton>
-            <CartNavButton />
-            <AuthNavButton />
+          <div className="nav-horizon-right">
+            <div className="nav-horizon-center">
+              <a
+                href={getAppUrl('evoluir')}
+                className="nav-waitlist-link"
+                onClick={() => saveNavigationSource()}
+              >
+                <img
+                  src={iconWaitlist}
+                  alt=""
+                  aria-hidden="true"
+                  style={{ height: '15px', width: 'auto', display: 'block', objectFit: 'contain' }}
+                />
+                <span>Join Waitlist</span>
+              </a>
+              <a
+                href={getAppUrl('products')}
+                className="nav-shop-link"
+                onClick={() => saveNavigationSource()}
+              >
+                Shop
+              </a>
+            </div>
+
+            <div className="nav-actions-cluster nav-horizon-utility">
+              <CartNavButton />
+              <AuthNavButton />
+            </div>
           </div>
         </nav>
 
@@ -600,69 +597,41 @@ const MainApp = () => {
             </div>
 
             {/* Right: Editorial Typography */}
-            <div className="af-col-text" style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 'clamp(28px, 4vh, 44px)', minWidth: 0 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <h2 className="af-headline-primary af-reveal" style={{ margin: 0 }}>
-                  <span><TextReveal>Designed for</TextReveal></span>
-                  <span className="af-tajawal"><TextReveal>Skin.</TextReveal></span>
-                </h2>
+            <div className="af-col-text af-editorial-right">
+              <div className="af-editorial-glow" aria-hidden="true" />
+              <div className="af-editorial-stack">
+                <div className="af-kicker-group af-reveal">
+                  <span className="af-kicker">DESIGNED FOR</span>
+                  <h2 className="af-display-word">SKIN.</h2>
+                </div>
 
-                <h2 className="af-headline-secondary af-reveal" style={{ margin: 0 }}>
-                  <span><TextReveal>Perfected by</TextReveal></span>
-                  <span className="af-tajawal"><TextReveal>Air.</TextReveal></span>
-                </h2>
+                <div className="af-kicker-group af-reveal">
+                  <span className="af-kicker">PERFECTED BY</span>
+                  <h2 className="af-display-word">
+                    AIR<span className="af-accent-dot">.</span>
+                  </h2>
+                </div>
               </div>
 
-              <p className="af-body af-reveal" style={{ textAlign: 'left', margin: 0, maxWidth: '460px', lineHeight: 1.8 }}>
+              <div className="af-divider-line af-reveal" aria-hidden="true" />
+
+              <p className="af-body af-editorial-body af-reveal">
                 Precision-controlled micro-mist delivers foundation at the exact pressure your skin requires.
               </p>
+
+              <a
+                href={getAppUrl('evoluir')}
+                className="af-waitlist-link af-reveal"
+                onClick={() => saveNavigationSource()}
+              >
+                <span>JOIN THE WAITLIST</span>
+                <span className="af-waitlist-line" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </section>
 
         {/* Philosophy Section Removed */}
-
-        {/* Craftsmanship Section */}
-        <section id="craftsmanship">
-          <div className="container">
-            <div className="craft-grid">
-              <div>
-                <h2 className="craft-headline scroll-reveal-el">
-                  <TextReveal>Every decision</TextReveal><br />
-                  <TextReveal>earns its</TextReveal><br />
-                  <TextReveal><em>place.</em></TextReveal>
-                </h2>
-              </div>
-              <div className="craft-details">
-                <CardSwap
-                  cardDistance={35}
-                  verticalDistance={45}
-                  delay={4000}
-                  pauseOnHover={true}
-                  skewAmount={4}
-                  width={420}
-                  height={280}
-                >
-                  <Card customClass="craft-item-card">
-                    <div className="craft-item-label">Air pressure system</div>
-                    <div className="craft-item-text">Mist, perfected.</div>
-                    <div className="craft-item-accent">→ Micron-level delivery</div>
-                  </Card>
-                  <Card customClass="craft-item-card">
-                    <div className="craft-item-label">Power architecture</div>
-                    <div className="craft-item-text">Power that disappears into the experience.</div>
-                    <div className="craft-item-accent">→ 4hr continuous autonomy</div>
-                  </Card>
-                  <Card customClass="craft-item-card">
-                    <div className="craft-item-label">Dual-flow system</div>
-                    <div className="craft-item-text">Foundation and air, dialed.</div>
-                    <div className="craft-item-accent">→ DualFlow™ precision controller</div>
-                  </Card>
-                </CardSwap>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Technology Section */}
         <section id="technology">
@@ -675,45 +644,44 @@ const MainApp = () => {
             </div>
             {/* Desktop Masonry Grid */}
             <div className="tech-masonry-desktop">
-              <Masonry columns={3} gap={24}>
+              <Masonry columns={2} gap={24}>
                 <div className="tech-stat">
                   <div className="tech-stat-value">38<span className="tech-stat-unit">dB</span></div>
                   <div className="tech-stat-label">Near-silent operation</div>
                 </div>
                 <div className="tech-stat">
-                  <div className="tech-stat-value">0.1<span className="tech-stat-unit">mm</span></div>
-                  <div className="tech-stat-label">Mist particle precision</div>
-                </div>
-                <div className="tech-stat">
-                  <div className="tech-stat-value">4<span className="tech-stat-unit">hr</span></div>
+                  <div className="tech-stat-value">60<span className="tech-stat-unit">mins</span></div>
                   <div className="tech-stat-label">Full charge autonomy</div>
                 </div>
                 <div className="tech-stat">
-                  <div className="tech-stat-value">Dual<span className="tech-stat-unit">Flow™</span></div>
+                  <div className="tech-stat-value">Dual<span className="tech-stat-unit">Flow</span></div>
                   <div className="tech-stat-label">Air & formula precision controller</div>
                 </div>
                 <div className="tech-stat">
-                  <div className="tech-stat-value">3<span className="tech-stat-unit">sec</span></div>
+                  <div className="tech-stat-value">3<span className="tech-stat-unit">mins</span></div>
                   <div className="tech-stat-label">To flawless finish</div>
-                </div>
-                <div className="tech-stat">
-                  <div className="tech-stat-value">IP<span className="tech-stat-unit">54</span></div>
-                  <div className="tech-stat-label">Water & dust sealed</div>
                 </div>
               </Masonry>
             </div>
 
-            {/* Mobile Accordion Gallery */}
-            <div className="tech-accordion-mobile">
-              <AccordionGallery
-                items={TECH_ACCORDION_ITEMS}
-                defaultIndex={1}
-                expandRatio={0.52}
-                trigger="hover"
-                height={420}
-                gap={8}
-                radius={18}
-              />
+            {/* Mobile 2×2 Specification Grid */}
+            <div className="tech-specs-mobile-grid" aria-label="Product specifications">
+              <div className="tech-spec-mobile-card">
+                <div className="tech-spec-mobile-value">38<span className="tech-spec-mobile-unit">dB</span></div>
+                <div className="tech-spec-mobile-label">Near-silent operation</div>
+              </div>
+              <div className="tech-spec-mobile-card">
+                <div className="tech-spec-mobile-value">60<span className="tech-spec-mobile-unit">mins</span></div>
+                <div className="tech-spec-mobile-label">Full charge autonomy</div>
+              </div>
+              <div className="tech-spec-mobile-card">
+                <div className="tech-spec-mobile-value">3<span className="tech-spec-mobile-unit">mins</span></div>
+                <div className="tech-spec-mobile-label">To flawless finish</div>
+              </div>
+              <div className="tech-spec-mobile-card">
+                <div className="tech-spec-mobile-value">Dual<span className="tech-spec-mobile-unit">Flow</span></div>
+                <div className="tech-spec-mobile-label">Air &amp; formula precision controller</div>
+              </div>
             </div>
           </div>
         </section>
@@ -722,25 +690,40 @@ const MainApp = () => {
         <section id="pricing">
           <div className="container scroll-reveal-el">
             <div className="pricing-headline">
-              <span className="pricing-headline-line">The experience luxury brands</span>
-              <span className="pricing-headline-line">were always meant to deliver.</span>
-            </div>
-            <div className="pricing-sub-copy">
-              Designed in India. Built for the world.<br />
-              Delivered to your door.
+              <span className="pricing-headline-line">Designed in <span style={{ color: 'var(--accent)' }}>India.</span></span>
+              <span className="pricing-headline-line">Built for the <span style={{ color: 'var(--accent)' }}>world.</span></span>
             </div>
 
-            <div className="pricing-visual-centered">
-              <MagicRings 
-                color="#fc42ff" 
-                colorTwo="#42fcff" 
-                ringCount={6}
-                followMouse={true}
-                hoverScale={1.2}
-                clickBurst={true}
-              >
-                <ModelViewer src={`${import.meta.env.BASE_URL}HEER_AS-10-1000010.glb`} alt="Evo Air Device 3D Model" />
-              </MagicRings>
+            <div className="pricing-visual-centered pricing-trio-wrap">
+              <div className="pricing-trio-stage" aria-label="Evo-Air product system">
+                <a
+                  href={`${getAppUrl('products')}#evoair`}
+                  className="trio-item trio-item--evoair"
+                  aria-label="Buy Evo-Air"
+                  onClick={() => saveNavigationSource()}
+                >
+                  <img src={trioEvoAir} alt="Evo-Air Device" draggable="false" />
+                  <span className="trio-label">Evo-Air</span>
+                </a>
+                <a
+                  href={`${getAppUrl('products')}#evomix`}
+                  className="trio-item trio-item--evomix"
+                  aria-label="Buy EvoMix"
+                  onClick={() => saveNavigationSource()}
+                >
+                  <img src={trioEvoMix} alt="EvoMix Refillable Head" draggable="false" />
+                  <span className="trio-label">EvoMix</span>
+                </a>
+                <a
+                  href={`${getAppUrl('products')}#evofills`}
+                  className="trio-item trio-item--evofills"
+                  aria-label="Buy Evo-Fills"
+                  onClick={() => saveNavigationSource()}
+                >
+                  <img src={trioEvoFills} alt="Evo-Fills Capsule" draggable="false" />
+                  <span className="trio-label">Evo-Fills</span>
+                </a>
+              </div>
             </div>
 
             <div className="pricing-bottom-actions">
@@ -754,7 +737,7 @@ const MainApp = () => {
                   className="btn-primary"
                   onClick={() => saveNavigationSource()}
                 >
-                  Acquire Now
+                  Buy Now
                 </MagneticButton>
               </div>
             </div>

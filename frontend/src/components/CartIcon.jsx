@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '../utils/cart';
 import { saveNavigationSource, getAppUrl } from '../utils/navigation';
+import iconBag from '../assets/icon-bag.png';
 
 const isCartPage = () => {
   if (typeof window === 'undefined') return false;
@@ -9,33 +10,53 @@ const isCartPage = () => {
   return path.endsWith('/cart') || path.endsWith('/cart.html') || window.location.hash === '#cart';
 };
 
+const getShortBagName = (name = '') => {
+  const lower = name.toLowerCase();
+  if (lower.includes('evofill') || lower.includes('evo-fill')) return 'EvoFills';
+  if (lower.includes('evomix') || lower.includes('evo-mix')) return 'EvoMix';
+  if (lower.includes('evodrop') || lower.includes('evo-drop')) return 'EvoDrops';
+  if (lower.includes('evoair') || lower.includes('evo-air')) return 'EvoAir';
+  return name.split(' ')[0] || name;
+};
+
 export const CartNavButton = ({ className = '', style = {} }) => {
   const { totalCount } = useCart();
-  const [pulsing, setPulsing] = useState(false);
-  const [toastItem, setToastItem] = useState(null);
-  const pulseTimerRef = useRef(null);
-  const toastTimerRef = useRef(null);
+  const [expandedItem, setExpandedItem] = useState(null);
+  const [displayItem, setDisplayItem] = useState(null);
+  const [bagGlow, setBagGlow] = useState(false);
+  const expandTimerRef = useRef(null);
+  const unmountTimerRef = useRef(null);
+  const glowTimerRef = useRef(null);
 
   useEffect(() => {
     const handleAdded = (event) => {
       const addedItem = event?.detail?.item || null;
-      setPulsing(false);
-      requestAnimationFrame(() => setPulsing(true));
-      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
-      pulseTimerRef.current = setTimeout(() => setPulsing(false), 750);
+      if (!addedItem) return;
 
-      if (addedItem) {
-        setToastItem(addedItem);
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = setTimeout(() => setToastItem(null), 3400);
-      }
+      setBagGlow(false);
+      if (expandTimerRef.current) clearTimeout(expandTimerRef.current);
+      if (unmountTimerRef.current) clearTimeout(unmountTimerRef.current);
+      if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
+
+      setDisplayItem(addedItem);
+      requestAnimationFrame(() => setExpandedItem(addedItem));
+
+      expandTimerRef.current = setTimeout(() => {
+        setExpandedItem(null);
+        unmountTimerRef.current = setTimeout(() => {
+          setDisplayItem(null);
+        }, 780);
+        setBagGlow(true);
+        glowTimerRef.current = setTimeout(() => setBagGlow(false), 750);
+      }, 2000);
     };
 
     window.addEventListener('evoair_cart_added', handleAdded);
     return () => {
       window.removeEventListener('evoair_cart_added', handleAdded);
-      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (expandTimerRef.current) clearTimeout(expandTimerRef.current);
+      if (unmountTimerRef.current) clearTimeout(unmountTimerRef.current);
+      if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
     };
   }, []);
 
@@ -57,81 +78,73 @@ export const CartNavButton = ({ className = '', style = {} }) => {
     }
   };
 
+  const formattedCount = String(totalCount).padStart(2, '0');
+  const isExpanded = Boolean(expandedItem);
+
   return (
     <div className="cart-nav-wrapper">
       <a
         href={getAppUrl('cart')}
         onClick={navigateToCart}
-        className={`cart-nav-link ${totalCount > 0 ? 'has-items' : ''} ${pulsing ? 'is-pulsing' : ''} ${className}`}
-        aria-label={`Go to Cart (${totalCount} ${totalCount === 1 ? 'item' : 'items'})`}
+        className={`cart-nav-link ${totalCount > 0 ? 'has-items' : ''} ${isExpanded ? 'is-expanded' : ''} ${bagGlow ? 'is-bag-glow' : ''} ${className}`}
+        aria-label={`Bag (${totalCount} ${totalCount === 1 ? 'item' : 'items'})`}
         style={style}
       >
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <span className={`cart-expand-slot${isExpanded ? ' is-open' : ''}`} aria-hidden={!isExpanded}>
+          {displayItem && (
+            <span className="cart-expand-content">
+              {displayItem.shadeSwatch ? (
+                <span
+                  className="cart-expand-swatch"
+                  style={{ backgroundColor: displayItem.shadeSwatch }}
+                  aria-hidden="true"
+                />
+              ) : displayItem.image ? (
+                <img
+                  src={displayItem.image}
+                  alt=""
+                  className="cart-expand-thumb"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span className="cart-expand-meta">
+                <span className="cart-expand-name">{getShortBagName(displayItem.name)}</span>
+              </span>
+            </span>
+          )}
+        </span>
+
+        <img
+          src={iconBag}
+          alt=""
           className="cart-nav-icon"
-        >
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <path d="M16 10a4 4 0 0 1-8 0" />
-        </svg>
-        <span className="cart-nav-label">Go to Cart</span>
-        {totalCount > 0 && (
-          <span className="cart-badge-count">
-            {totalCount}
-          </span>
-        )}
+          aria-hidden="true"
+          style={{ width: '16px', height: '16px', objectFit: 'contain' }}
+        />
+        <span className="cart-nav-label">
+          Bag
+          {totalCount > 0 && (
+            <span className="cart-sup-slot" aria-hidden="true">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={formattedCount}
+                  className="cart-sup-digits"
+                  initial={{ y: '100%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  exit={{ y: '-100%', opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {formattedCount}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          )}
+        </span>
       </a>
 
-      <AnimatePresence>
-        {toastItem && (
-          <motion.div
-            key={`${toastItem.id}-${toastItem.shadeCode || 'default'}-${totalCount}`}
-            className="cart-added-toast"
-            initial={{ opacity: 0, y: -8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.96 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            role="status"
-            aria-live="polite"
-          >
-            <span className="cart-added-toast-check" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <motion.polyline
-                  points="20 6 9 17 4 12"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.28, delay: 0.05, ease: 'easeOut' }}
-                />
-              </svg>
-            </span>
-            <div className="cart-added-toast-copy">
-              <div className="cart-added-toast-title">Added to cart</div>
-              <div className="cart-added-toast-item">
-                {toastItem.name}
-                {toastItem.shadeName ? ` · ${toastItem.shadeName}` : ''}
-              </div>
-            </div>
-            <a
-              href={getAppUrl('cart')}
-              onClick={navigateToCart}
-              className="cart-added-toast-cta"
-            >
-              Go to Cart
-            </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <span className="sr-only" role="status" aria-live="polite">
-        {toastItem
-          ? `Added ${toastItem.name} to your cart. Your cart now has ${totalCount} ${totalCount === 1 ? 'item' : 'items'}.`
+        {expandedItem
+          ? `Added ${expandedItem.name}${expandedItem.shadeName ? ` ${expandedItem.shadeName}` : ''} to your bag. Your bag now has ${totalCount} ${totalCount === 1 ? 'item' : 'items'}.`
           : ''}
       </span>
     </div>
