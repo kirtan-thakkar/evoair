@@ -8,6 +8,10 @@ import BlackHole from './BlackHole';
 import { NavLogo } from './ButterflyLogo';
 import evoairRender from '../assets/evoair-render.png';
 import evomixHero from '../assets/evomix-hero.png';
+import evodropsHero from '../assets/evodrops-hero.jpg';
+import evodropsLiquidMask from '../assets/evodrops-liquid-mask.png';
+import evodropsLiquidShading from '../assets/evodrops-liquid-shading.png';
+import evodropsLiquidSpecular from '../assets/evodrops-liquid-specular.png';
 import evofillShell from '../assets/evofill-shell.png';
 import evofillWindowShading from '../assets/evofill-window-shading.png';
 import heroCapsules from '../assets/hero-capsules.png';
@@ -278,62 +282,39 @@ const EvoDrops360Viewer = ({ progress, onChange, shadeColor, editorial = false }
   const progressPct = progress * 100;
 
   return (
-    <div className={editorial ? 'evodrops-editorial-360' : 'evomix-360'}>
+    <div className={editorial ? 'evodrops-editorial-360 evodrops-static' : 'evomix-360 evodrops-static'}>
       {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
-      <div
-        className="evomix-360-stage"
-        tabIndex={0}
-        role="slider"
-        aria-label="Rotate EvoDrops bottle"
-        aria-valuemin={0}
-        aria-valuemax={360}
-        aria-valuenow={angle}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-        onKeyDown={handleKeyDown}
-      >
-        <canvas
-          ref={canvasRef}
-          width={480}
-          height={720}
-          className={editorial ? 'evodrops-360-canvas is-editorial' : 'evodrops-360-canvas'}
-          aria-label={`EvoDrops 3D view at ${angle} degrees`}
+      <div className="evodrops-static-stage">
+        <img
+          src={evodropsHero}
+          alt="EvoDrops pigment bottle"
+          className="evodrops-static-img"
+          draggable="false"
+        />
+        <div
+          className="evodrops-liquid-tint"
+          aria-hidden="true"
+          style={{
+            backgroundColor: shadeColor,
+            WebkitMaskImage: `url(${evodropsLiquidMask})`,
+            maskImage: `url(${evodropsLiquidMask})`,
+          }}
+        />
+        <img
+          src={evodropsLiquidShading}
+          alt=""
+          aria-hidden="true"
+          className="evodrops-liquid-shading"
+          draggable="false"
+        />
+        <img
+          src={evodropsLiquidSpecular}
+          alt=""
+          aria-hidden="true"
+          className="evodrops-liquid-specular"
+          draggable="false"
         />
       </div>
-
-      {editorial ? (
-        <div className={`evodrops-rotate-hint${hasInteracted ? ' is-faded' : ''}`} aria-hidden={hasInteracted}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12a9 9 0 1 1-3.2-6.9" />
-            <polyline points="21 3 21 9 15 9" />
-          </svg>
-          <span>Drag to rotate</span>
-        </div>
-      ) : (
-        <div className="evomix-360-controls">
-          <div className="evomix-360-meta">
-            <span>Drag or slide to rotate</span>
-            <span>{angle}°</span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={1000}
-            step={1}
-            value={Math.round(progress * 1000)}
-            onChange={(e) => {
-              cancelReturnToZero();
-              onChange(Number(e.target.value) / 1000);
-              scheduleReturnToZero();
-            }}
-            className="evomix-360-slider"
-            style={{ '--slider-pct': `${progressPct}%` }}
-            aria-label="Rotate EvoDrops 3D view"
-          />
-        </div>
-      )}
     </div>
   );
 };

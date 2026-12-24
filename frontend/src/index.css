@@ -8573,6 +8573,66 @@ footer.evoluir-flow-controller,
   }
 }
 
+/* EvoDrops static bottle with masked liquid color tint */
+.evodrops-static-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  max-height: 560px;
+  width: auto;
+  max-width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.evodrops-static-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.evodrops-liquid-tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: background-color 420ms ease;
+}
+
+.evodrops-liquid-shading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  user-select: none;
+}
+
+.evodrops-liquid-specular {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.75;
+  user-select: none;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .evoluir-flow-page .animate-fade-slide,
