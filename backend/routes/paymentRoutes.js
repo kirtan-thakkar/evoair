@@ -16,10 +16,6 @@ const paymentRateLimiter = rateLimit({
   },
 });
 
-router.post('/create-order', paymentRateLimiter, authenticate, paymentController.createRazorpayOrder);
-router.post('/verify', paymentRateLimiter, authenticate, paymentController.verifyPayment);
-router.post('/webhook', paymentController.handleWebhook);
-
 // PayU India Hosted Checkout & Webhook Routes
 router.post('/payu/initiate', paymentRateLimiter, authenticate, paymentController.initiatePayuPayment);
 router.post('/payu/callback', paymentController.handlePayuCallback);
