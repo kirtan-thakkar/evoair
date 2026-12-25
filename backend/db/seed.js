@@ -146,249 +146,97 @@ const seed = async () => {
         },
       });
 
-    const allVariants = [];
-
-    // ── Standalone Evo-Air Device Hardware (₹14,999) ──
-    allVariants.push({
-      id: '11111111-1111-4111-8111-000000000000',
-      product_id: SEED_PRODUCT_IDS.EVOAIR,
-      formula: 'hardware',
-      shade_name: 'Standard Hardware',
-      shade_code: 'STD',
-      color_hex: '#111111',
-      sku: 'EVO-AIR-DEVICE',
-      price_paise: 1499900,
-      stock_qty: 100,
-    });
-
-    // ── EvoAir Device Starter Variants (₹14,999) ──
-    FOUNDATION_SHADES.forEach((s, idx) => {
-      const numStr = String(idx + 1).padStart(2, '0');
-      allVariants.push({
-        id: `11111111-1111-4111-8111-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVOAIR,
-        formula: 'foundation',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `EVO-${numStr}`,
-        price_paise: 1499900,
-        stock_qty: 50,
+    const buildShadeVariants = ({
+      productId,
+      idPrefix,
+      formula,
+      shades,
+      idOffset,
+      skuFn,
+      pricePaise,
+      stockQty,
+    }) =>
+      shades.map((s, idx) => {
+        const numStr = String(idOffset + idx).padStart(2, '0');
+        return {
+          id: `${idPrefix}${numStr}`,
+          product_id: productId,
+          formula,
+          shade_name: s.name,
+          shade_code: s.code,
+          color_hex: s.color,
+          sku: skuFn(s, numStr),
+          price_paise: pricePaise,
+          stock_qty: stockQty,
+        };
       });
-    });
 
-    BLUSH_SHADES.forEach((s, idx) => {
-      const numStr = String(11 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `11111111-1111-4111-8111-0000000000${numStr}`,
+    const allVariants = [
+      // ── Standalone Evo-Air Device Hardware (₹14,999) ──
+      {
+        id: '11111111-1111-4111-8111-000000000000',
         product_id: SEED_PRODUCT_IDS.EVOAIR,
-        formula: 'blush',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `EVO-${s.code}`,
+        formula: 'hardware',
+        shade_name: 'Standard Hardware',
+        shade_code: 'STD',
+        color_hex: '#111111',
+        sku: 'EVO-AIR-DEVICE',
         price_paise: 1499900,
-        stock_qty: 40,
-      });
-    });
-
-    HIGHLIGHTER_SHADES.forEach((s, idx) => {
-      const numStr = String(21 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `11111111-1111-4111-8111-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVOAIR,
-        formula: 'highlighter',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `EVO-${s.code}`,
-        price_paise: 1499900,
-        stock_qty: 40,
-      });
-    });
-
-    // ── Evo-Fills Foundation Refill Variants (₹2,800) ──
-    FOUNDATION_SHADES.forEach((s, idx) => {
-      const numStr = String(idx + 1).padStart(2, '0');
-      allVariants.push({
-        id: `22222222-2222-4222-8222-0000000000${numStr}`,
+        stock_qty: 100,
+      },
+      // ── EvoAir Device Starter Variants (₹14,999) ──
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVOAIR, idPrefix: '11111111-1111-4111-8111-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (_s, n) => `EVO-${n}`, pricePaise: 1499900, stockQty: 50 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVOAIR, idPrefix: '11111111-1111-4111-8111-0000000000', formula: 'blush', shades: BLUSH_SHADES, idOffset: 11, skuFn: (s) => `EVO-${s.code}`, pricePaise: 1499900, stockQty: 40 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVOAIR, idPrefix: '11111111-1111-4111-8111-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `EVO-${s.code}`, pricePaise: 1499900, stockQty: 40 }),
+      // ── Evo-Fills Refill Variants ──
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (s) => `FILL-FND-${s.code}`, pricePaise: 280000, stockQty: 60 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'blush', shades: BLUSH_SHADES, idOffset: 11, skuFn: (s) => `FILL-BLUSH-${s.code}`, pricePaise: 250000, stockQty: 50 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `FILL-HL-${s.code}`, pricePaise: 265000, stockQty: 45 }),
+      // ── Legacy Evo-Fill 10-Pack Refills (₹2,500) ──
+      {
+        id: '11111111-1111-4111-8111-000000000051',
         product_id: SEED_PRODUCT_IDS.EVO_FILLS,
         formula: 'foundation',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `FILL-FND-${s.code}`,
-        price_paise: 280000,
-        stock_qty: 60,
-      });
-    });
-
-    // ── Evo-Fills Blush Refill Variants (5 shades, ₹2,500) ──
-    BLUSH_SHADES.forEach((s, idx) => {
-      const numStr = String(11 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `22222222-2222-4222-8222-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_FILLS,
-        formula: 'blush',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `FILL-BLUSH-${s.code}`,
+        shade_name: 'Pre-filled Capsules (Pack of 10)',
+        shade_code: 'CAPSULE-10',
+        color_hex: '#d8a978',
+        sku: 'EVO-FILL-10',
         price_paise: 250000,
         stock_qty: 50,
-      });
-    });
-
-    // ── Evo-Fills Highlighter Refill Variants (5 shades, ₹2,650) ──
-    HIGHLIGHTER_SHADES.forEach((s, idx) => {
-      const numStr = String(21 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `22222222-2222-4222-8222-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_FILLS,
-        formula: 'highlighter',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `FILL-HL-${s.code}`,
-        price_paise: 265000,
-        stock_qty: 45,
-      });
-    });
-
-    // ── Legacy Evo-Fill 10-Pack Refills (₹2,500) ──
-    allVariants.push({
-      id: '11111111-1111-4111-8111-000000000051',
-      product_id: SEED_PRODUCT_IDS.EVO_FILLS,
-      formula: 'foundation',
-      shade_name: 'Pre-filled Capsules (Pack of 10)',
-      shade_code: 'CAPSULE-10',
-      color_hex: '#d8a978',
-      sku: 'EVO-FILL-10',
-      price_paise: 250000,
-      stock_qty: 50,
-    });
-
-    // ── Evo-Bottles Foundation Variants (10 shades, ₹1,799) ──
-    FOUNDATION_SHADES.forEach((s, idx) => {
-      const numStr = String(idx + 1).padStart(2, '0');
-      allVariants.push({
-        id: `33333333-3333-4333-8333-0000000000${numStr}`,
+      },
+      // ── Evo-Bottles Variants (₹1,799) ──
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_BOTTLES, idPrefix: '33333333-3333-4333-8333-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (s) => `BTL-FND-${s.code}`, pricePaise: 179900, stockQty: 60 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_BOTTLES, idPrefix: '33333333-3333-4333-8333-0000000000', formula: 'blush', shades: BLUSH_SHADES, idOffset: 11, skuFn: (s) => `BTL-BLUSH-${s.code}`, pricePaise: 179900, stockQty: 50 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_BOTTLES, idPrefix: '33333333-3333-4333-8333-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `BTL-HL-${s.code}`, pricePaise: 179900, stockQty: 45 }),
+      // ── Evo-Bottles Standard Single Bottle (₹1,799) ──
+      {
+        id: '11111111-1111-4111-8111-000000000052',
         product_id: SEED_PRODUCT_IDS.EVO_BOTTLES,
-        formula: 'foundation',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `BTL-FND-${s.code}`,
-        price_paise: 179900,
-        stock_qty: 60,
-      });
-    });
-
-    // ── Evo-Bottles Blush Variants (5 shades, ₹1,799) ──
-    BLUSH_SHADES.forEach((s, idx) => {
-      const numStr = String(11 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `33333333-3333-4333-8333-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_BOTTLES,
-        formula: 'blush',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `BTL-BLUSH-${s.code}`,
+        formula: 'accessories',
+        shade_name: 'Single Refillable Bottle',
+        shade_code: 'BOTTLE-01',
+        color_hex: '#ffffff',
+        sku: 'EVO-BOTTLE-20',
         price_paise: 179900,
         stock_qty: 50,
-      });
-    });
-
-    // ── Evo-Bottles Highlighter Variants (5 shades, ₹1,799) ──
-    HIGHLIGHTER_SHADES.forEach((s, idx) => {
-      const numStr = String(21 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `33333333-3333-4333-8333-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_BOTTLES,
-        formula: 'highlighter',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `BTL-HL-${s.code}`,
-        price_paise: 179900,
-        stock_qty: 45,
-      });
-    });
-
-    // ── Evo-Bottles Standard Single Bottle (₹1,799) ──
-    allVariants.push({
-      id: '11111111-1111-4111-8111-000000000052',
-      product_id: SEED_PRODUCT_IDS.EVO_BOTTLES,
-      formula: 'accessories',
-      shade_name: 'Single Refillable Bottle',
-      shade_code: 'BOTTLE-01',
-      color_hex: '#ffffff',
-      sku: 'EVO-BOTTLE-20',
-      price_paise: 179900,
-      stock_qty: 50,
-    });
-
-    // ── EvoMix Refillable Head (₹1,500) ──
-    allVariants.push({
-      id: '44444444-4444-4444-8444-000000000001',
-      product_id: SEED_PRODUCT_IDS.EVO_MIX,
-      formula: 'hardware',
-      shade_name: 'Standard Refillable Head',
-      shade_code: 'STD',
-      color_hex: '#111111',
-      sku: 'EVO-MIX-HEAD',
-      price_paise: 150000,
-      stock_qty: 100,
-    });
-
-    // ── EvoDrops Foundation Variants (10 shades, ₹1,500) ──
-    FOUNDATION_SHADES.forEach((s, idx) => {
-      const numStr = String(idx + 1).padStart(2, '0');
-      allVariants.push({
-        id: `55555555-5555-4555-8555-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_DROPS,
-        formula: 'foundation',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `DROP-FND-${s.code}`,
+      },
+      // ── EvoMix Refillable Head (₹1,500) ──
+      {
+        id: '44444444-4444-4444-8444-000000000001',
+        product_id: SEED_PRODUCT_IDS.EVO_MIX,
+        formula: 'hardware',
+        shade_name: 'Standard Refillable Head',
+        shade_code: 'STD',
+        color_hex: '#111111',
+        sku: 'EVO-MIX-HEAD',
         price_paise: 150000,
-        stock_qty: 60,
-      });
-    });
-
-    // ── EvoDrops Blush Variants (5 shades, ₹1,500) ──
-    BLUSH_SHADES.forEach((s, idx) => {
-      const numStr = String(11 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `55555555-5555-4555-8555-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_DROPS,
-        formula: 'blush',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `DROP-BLUSH-${s.code}`,
-        price_paise: 150000,
-        stock_qty: 50,
-      });
-    });
-
-    // ── EvoDrops Highlighter Variants (5 shades, ₹1,500) ──
-    HIGHLIGHTER_SHADES.forEach((s, idx) => {
-      const numStr = String(21 + idx).padStart(2, '0');
-      allVariants.push({
-        id: `55555555-5555-4555-8555-0000000000${numStr}`,
-        product_id: SEED_PRODUCT_IDS.EVO_DROPS,
-        formula: 'highlighter',
-        shade_name: s.name,
-        shade_code: s.code,
-        color_hex: s.color,
-        sku: `DROP-HL-${s.code}`,
-        price_paise: 150000,
-        stock_qty: 45,
-      });
-    });
+        stock_qty: 100,
+      },
+      // ── EvoDrops Variants (₹1,500) ──
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_DROPS, idPrefix: '55555555-5555-4555-8555-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (s) => `DROP-FND-${s.code}`, pricePaise: 150000, stockQty: 60 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_DROPS, idPrefix: '55555555-5555-4555-8555-0000000000', formula: 'blush', shades: BLUSH_SHADES, idOffset: 11, skuFn: (s) => `DROP-BLUSH-${s.code}`, pricePaise: 150000, stockQty: 50 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_DROPS, idPrefix: '55555555-5555-4555-8555-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `DROP-HL-${s.code}`, pricePaise: 150000, stockQty: 45 }),
+    ];
 
     // Insert or update all variants
     for (const v of allVariants) {

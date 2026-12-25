@@ -208,7 +208,56 @@ export const calculateGuestCart = async (guestItems = []) => {
     .innerJoin(products, eq(productVariants.product_id, products.id))
     .where(eq(products.is_active, true));
 
-  // Match requested guest items against variants
+  // Match requested guest items against variants using priority-ordered matchers
+  const GUEST_PRODUCT_MATCHERS = [
+    {
+      slug: 'evoair',
+      matches: (item, slug) => item.isDevice || item.id === 'evo-air-device' || slug === 'evoair' || item.id === 'evoair',
+      pick: (pool, item, shade) =>
+        (item.isDevice || item.id === 'evo-air-device' ? pool.find((v) => v.sku === 'EVO-AIR-DEVICE') : null) ||
+        (shade ? pool.find((v) => v.shade_code === shade) : null) ||
+        pool.find((v) => v.sku === 'EVO-AIR-DEVICE') ||
+        pool.find((v) => v.sku === 'EVO-01'),
+    },
+    {
+      slug: 'evo-bottles',
+      matches: (item, slug) => slug === 'evo-bottles' || item.id?.startsWith('evo-bottles') || item.id === 'evobottles',
+      pick: (pool, item, shade) =>
+        (item.formulaId && shade
+          ? pool.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
+          : null) ||
+        (shade ? pool.find((v) => v.shade_code === shade) : null) ||
+        pool.find((v) => v.sku === 'EVO-BOTTLE-20') ||
+        pool[0],
+    },
+    {
+      slug: 'evo-fills',
+      matches: (item, slug) => slug === 'evo-fills' || item.id?.startsWith('evofills') || item.id === 'evofills',
+      pick: (pool, item, shade) =>
+        (item.formulaId && shade
+          ? pool.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
+          : null) ||
+        (shade ? pool.find((v) => v.shade_code === shade) : null) ||
+        pool.find((v) => v.sku === 'EVO-FILL-10') ||
+        pool.find((v) => v.sku?.includes('FILL')),
+    },
+    {
+      slug: 'evo-mix',
+      matches: (item, slug) => slug === 'evo-mix' || item.id === 'evomix' || item.id?.startsWith('evomix'),
+      pick: (pool) => pool.find((v) => v.sku === 'EVO-MIX-HEAD') || pool[0],
+    },
+    {
+      slug: 'evo-drops',
+      matches: (item, slug) => slug === 'evo-drops' || item.id?.startsWith('evodrops') || item.id === 'evodrops',
+      pick: (pool, item, shade) =>
+        (item.formulaId && shade
+          ? pool.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
+          : null) ||
+        (shade ? pool.find((v) => v.shade_code === shade) : null) ||
+        pool[0],
+    },
+  ];
+
   const matchedEntries = [];
   let deviceCount = 0;
 
@@ -217,59 +266,16 @@ export const calculateGuestCart = async (guestItems = []) => {
     const itemSlug = item.productSlug || item.product_slug || '';
     const shade = item.shadeCode || item.shade_code;
 
-    // Priority-ordered variant matching so hardware/generic SKUs never get shadowed by DB row order
     let match =
       (typeof vId === 'string' && allVariants.find((v) => v.variant_id === vId)) ||
       (item.sku && allVariants.find((v) => v.sku === item.sku));
 
-    if (!match && (item.isDevice || item.id === 'evo-air-device' || itemSlug === 'evoair' || item.id === 'evoair')) {
-      const evoVariants = allVariants.filter((v) => v.product_slug === 'evoair');
-      match =
-        (item.isDevice || item.id === 'evo-air-device'
-          ? evoVariants.find((v) => v.sku === 'EVO-AIR-DEVICE')
-          : null) ||
-        (shade ? evoVariants.find((v) => v.shade_code === shade) : null) ||
-        evoVariants.find((v) => v.sku === 'EVO-AIR-DEVICE') ||
-        evoVariants.find((v) => v.sku === 'EVO-01');
-    }
-
-    if (!match && (itemSlug === 'evo-bottles' || item.id?.startsWith('evo-bottles') || item.id === 'evobottles')) {
-      const bottleVariants = allVariants.filter((v) => v.product_slug === 'evo-bottles');
-      match =
-        (item.formulaId && shade
-          ? bottleVariants.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
-          : null) ||
-        (shade ? bottleVariants.find((v) => v.shade_code === shade) : null) ||
-        bottleVariants.find((v) => v.sku === 'EVO-BOTTLE-20') ||
-        bottleVariants[0];
-    }
-
-    if (!match && (itemSlug === 'evo-fills' || item.id?.startsWith('evofills') || item.id === 'evofills')) {
-      const fillVariants = allVariants.filter((v) => v.product_slug === 'evo-fills');
-      match =
-        (item.formulaId && shade
-          ? fillVariants.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
-          : null) ||
-        (shade ? fillVariants.find((v) => v.shade_code === shade) : null) ||
-        fillVariants.find((v) => v.sku === 'EVO-FILL-10') ||
-        fillVariants.find((v) => v.sku?.includes('FILL'));
-    }
-
-    if (!match && (itemSlug === 'evo-mix' || item.id === 'evomix' || item.id?.startsWith('evomix'))) {
-      const mixVariants = allVariants.filter((v) => v.product_slug === 'evo-mix');
-      match =
-        mixVariants.find((v) => v.sku === 'EVO-MIX-HEAD') ||
-        mixVariants[0];
-    }
-
-    if (!match && (itemSlug === 'evo-drops' || item.id?.startsWith('evodrops') || item.id === 'evodrops')) {
-      const dropVariants = allVariants.filter((v) => v.product_slug === 'evo-drops');
-      match =
-        (item.formulaId && shade
-          ? dropVariants.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
-          : null) ||
-        (shade ? dropVariants.find((v) => v.shade_code === shade) : null) ||
-        dropVariants[0];
+    if (!match) {
+      const matcher = GUEST_PRODUCT_MATCHERS.find((m) => m.matches(item, itemSlug));
+      if (matcher) {
+        const pool = allVariants.filter((v) => v.product_slug === matcher.slug);
+        match = matcher.pick(pool, item, shade);
+      }
     }
 
     if (!match && shade && itemSlug) {
