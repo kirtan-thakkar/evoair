@@ -64,7 +64,7 @@ export const initiatePayuPayment = asyncHandler(async (req, res) => {
 });
 
 export const handlePayuCallback = asyncHandler(async (req, res) => {
-  const payload = req.body || {};
+  const payload = req.method === 'GET' ? req.query || {} : req.body || {};
   const result = await paymentService.handlePayuCallback(payload);
 
   if (result.redirectUrl) {

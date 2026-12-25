@@ -6,7 +6,15 @@ import { orders, payments, users } from '../db/schema.js';
 import { env } from '../config/env.js';
 import { AppError, NotFoundError, ForbiddenError } from '../utils/errors.js';
 import { logger } from '../utils/logger.js';
+import { uuidSchema } from '../validators/commonValidators.js';
 import * as orderService from './orderService.js';
+
+const isValidPaymentAmount = (receivedPaise, expectedPaise, currency) => {
+  if (currency !== undefined && currency !== 'INR') return false;
+  const received = Number(receivedPaise);
+  const expected = Number(expectedPaise);
+  return Number.isFinite(received) && Number.isFinite(expected) && received === expected;
+};
 
 /**
  * Creates a Razorpay Order corresponding to a pending order in Evoair.
@@ -71,7 +79,10 @@ export const createRazorpayOrder = async (userId, orderId) => {
       );
     }
   } else {
-    // Simulated test order ID for local developer testing
+    if (env.NODE_ENV === 'production') {
+      throw new AppError('Payment gateway is not configured', 503);
+    }
+    // Simulated test order ID for non-production local developer testing
     const testSuffix = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     razorpayOrderId = `order_test_${testSuffix}`;
     logger.info(
@@ -127,8 +138,17 @@ export const verifyPayment = async (
     throw new AppError('Payment order identifier mismatch', 400);
   }
 
+  const hasRazorpayKeys = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
+  if (!hasRazorpayKeys && env.NODE_ENV === 'production') {
+    throw new AppError('Payment gateway is not configured', 503);
+  }
+
+  if (razorpay_order_id.startsWith('order_test_') && env.NODE_ENV === 'production') {
+    throw new AppError('Test orders are not allowed in production', 400);
+  }
+
   // 1. Cryptographic HMAC-SHA256 signature verification
-  const secret = env.RAZORPAY_KEY_SECRET || 'test_secret';
+  const secret = hasRazorpayKeys ? env.RAZORPAY_KEY_SECRET : 'test_secret';
   const expectedSignature = crypto
     .createHmac('sha256', secret)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
@@ -146,8 +166,6 @@ export const verifyPayment = async (
     logger.warn({ orderId, razorpay_order_id }, '[PAYMENT] Invalid payment signature detected');
     throw new AppError('Invalid payment signature', 400);
   }
-
-  const hasRazorpayKeys = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 
   // 2. Upstream Verification & Tampering Protection (when keys configured)
   if (hasRazorpayKeys) {
@@ -218,6 +236,7 @@ export const verifyPayment = async (
       .insert(payments)
       .values({
         order_id: orderId,
+        gateway: 'razorpay',
         razorpay_payment_id,
         status: 'captured',
         amount_paise: order.total_paise,
@@ -230,13 +249,12 @@ export const verifyPayment = async (
       })
       .returning();
 
-    await tx
-      .update(orders)
-      .set({
-        status: 'processing',
-        razorpay_order_id,
-      })
-      .where(eq(orders.id, orderId));
+    if (!order.razorpay_order_id) {
+      await tx
+        .update(orders)
+        .set({ razorpay_order_id })
+        .where(eq(orders.id, orderId));
+    }
 
     return insertedPayment;
   });
@@ -297,7 +315,8 @@ export const processWebhook = async ({ rawBody, signature }) => {
 
     const paymentId = paymentEntity?.id;
     const razorpayOrderId = paymentEntity?.order_id || orderEntity?.id;
-    const amountPaise = paymentEntity?.amount || orderEntity?.amount_paid;
+    const amountPaise = paymentEntity?.amount ?? orderEntity?.amount_paid;
+    const currency = paymentEntity?.currency ?? orderEntity?.currency;
 
     if (!razorpayOrderId) {
       logger.warn({ event }, '[PAYMENT_WEBHOOK] Missing order_id in webhook payload');
@@ -320,6 +339,14 @@ export const processWebhook = async ({ rawBody, signature }) => {
       return { received: true, ignored: true };
     }
 
+    if (!isValidPaymentAmount(amountPaise, order.total_paise, currency)) {
+      logger.error(
+        { orderId: order.id, expectedPaise: order.total_paise, receivedPaise: amountPaise, currency },
+        '[PAYMENT_WEBHOOK] Payment amount or currency mismatch detected'
+      );
+      throw new AppError('Payment amount verification failed', 400);
+    }
+
     const paymentRecord = await db.transaction(async (tx) => {
       let inserted = null;
       if (paymentId) {
@@ -334,19 +361,15 @@ export const processWebhook = async ({ rawBody, signature }) => {
             .insert(payments)
             .values({
               order_id: order.id,
+              gateway: 'razorpay',
               razorpay_payment_id: paymentId,
               status: 'captured',
-              amount_paise: amountPaise || order.total_paise,
+              amount_paise: Number(amountPaise),
               raw_payload: payload,
             })
             .returning();
         }
       }
-
-      await tx
-        .update(orders)
-        .set({ status: 'processing' })
-        .where(eq(orders.id, order.id));
 
       return inserted;
     });
@@ -589,16 +612,23 @@ export const handlePayuCallback = async (params) => {
 
     let order = null;
     if (orderId) {
-      [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+      const parsedOrderId = uuidSchema.safeParse(orderId);
+      if (!parsedOrderId.success) {
+        logger.warn({ orderId, txnid }, '[PAYU] Invalid udf1 UUID in callback');
+        return {
+          redirectUrl: `${frontendUrl}/checkout?status=failed&error=${encodeURIComponent('Invalid order reference')}`,
+        };
+      }
+      [order] = await db.select().from(orders).where(eq(orders.id, parsedOrderId.data)).limit(1);
     } else if (txnid) {
       [order] = await db.select().from(orders).where(eq(orders.order_number, txnid)).limit(1);
     }
 
     if (order) {
       const amountPaise = Math.round(parseFloat(amount) * 100);
-      if (!Number.isFinite(amountPaise) || amountPaise !== Number(order.total_paise)) {
+      if (!isValidPaymentAmount(amountPaise, order.total_paise, params.currency)) {
         logger.warn(
-          { orderId: order.id, expectedPaise: order.total_paise, receivedPaise: amountPaise },
+          { orderId: order.id, expectedPaise: order.total_paise, receivedPaise: amountPaise, currency: params.currency },
           '[PAYU] Payment amount mismatch detected in callback'
         );
         return {
@@ -623,17 +653,12 @@ export const handlePayuCallback = async (params) => {
                 transaction_id: txnid,
                 gateway_payment_id: String(mihpayid),
                 status: 'captured',
-                amount_paise: amountPaise || order.total_paise,
+                amount_paise: amountPaise,
                 raw_payload: params,
               })
               .returning();
           }
         }
-
-        await tx
-          .update(orders)
-          .set({ status: 'processing' })
-          .where(eq(orders.id, order.id));
 
         return inserted;
       });
@@ -674,7 +699,12 @@ export const processPayuWebhook = async (payload) => {
 
   let order = null;
   if (orderId) {
-    [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+    const parsedOrderId = uuidSchema.safeParse(orderId);
+    if (!parsedOrderId.success) {
+      logger.warn({ orderId, txnid }, '[PAYU_WEBHOOK] Invalid udf1 UUID in webhook');
+      return { received: true, ignored: true, reason: 'invalid_order_id' };
+    }
+    [order] = await db.select().from(orders).where(eq(orders.id, parsedOrderId.data)).limit(1);
   } else if (txnid) {
     [order] = await db.select().from(orders).where(eq(orders.order_number, txnid)).limit(1);
   }
@@ -686,6 +716,13 @@ export const processPayuWebhook = async (payload) => {
 
   if (status === 'success') {
     const amountPaise = Math.round(parseFloat(amount) * 100);
+    if (!isValidPaymentAmount(amountPaise, order.total_paise, payload.currency)) {
+      logger.error(
+        { orderId: order.id, expectedPaise: order.total_paise, receivedPaise: amountPaise, currency: payload.currency },
+        '[PAYU_WEBHOOK] Payment amount or currency mismatch detected'
+      );
+      throw new AppError('Payment amount verification failed', 400);
+    }
     const paymentRecord = await db.transaction(async (tx) => {
       let inserted = null;
       if (mihpayid) {
@@ -704,17 +741,12 @@ export const processPayuWebhook = async (payload) => {
               transaction_id: txnid,
               gateway_payment_id: String(mihpayid),
               status: 'captured',
-              amount_paise: amountPaise || order.total_paise,
+              amount_paise: amountPaise,
               raw_payload: payload,
             })
             .returning();
         }
       }
-
-      await tx
-        .update(orders)
-        .set({ status: 'processing' })
-        .where(eq(orders.id, order.id));
 
       return inserted;
     });

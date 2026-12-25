@@ -31,24 +31,54 @@ const getTransporter = () => {
   return transporter;
 };
 
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+const getFrontendUrl = () => (env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+
+const formatSafeAddress = (shippingAddress, fallback) => {
+  if (!shippingAddress) return fallback;
+  const line1 = escapeHtml(shippingAddress.line1);
+  const line2 = shippingAddress.line2 ? `, ${escapeHtml(shippingAddress.line2)}` : '';
+  const city = escapeHtml(shippingAddress.city);
+  const state = escapeHtml(shippingAddress.state);
+  const pincode = escapeHtml(shippingAddress.pincode);
+  return `${line1}${line2}, ${city}, ${state} - ${pincode}`;
+};
+
+const isSafeHexColor = (value) =>
+  typeof value === 'string' && /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value);
+
 /**
  * Renders high-priority Store Owner Alert HTML
  */
 export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddress) => {
+  const frontendUrl = escapeHtml(getFrontendUrl());
+  const orderNumber = escapeHtml(order.order_number);
+  const orderStatus = escapeHtml(order.status);
+  const customerName = escapeHtml(customer.name || 'Valued Customer');
+  const customerEmail = escapeHtml(customer.email);
+  const customerPhone = escapeHtml(customer.phone || shippingAddress?.phone || 'Not provided');
+
   const itemsRows = items
     .map(
       (item) => `
     <tr style="border-bottom: 1px solid #2a2a30;">
       <td style="padding: 12px 8px; color: #f5f5f7; font-size: 14px; font-weight: 500;">
-        ${item.product_title || 'Evoluir Product'}
+        ${escapeHtml(item.product_title || 'Evoluir Product')}
         <div style="font-size: 12px; color: #a1a1a6; margin-top: 3px;">
-          Formula: <span style="color: #42fcff;">${item.formula || 'Base'}</span> &bull; 
-          Shade: <strong>${item.shade_name || item.variant_title}</strong> 
-          ${item.shade_code ? `(${item.shade_code})` : ''}
+          Formula: <span style="color: #42fcff;">${escapeHtml(item.formula || 'Base')}</span> &bull; 
+          Shade: <strong>${escapeHtml(item.shade_name || item.variant_title)}</strong> 
+          ${item.shade_code ? `(${escapeHtml(item.shade_code)})` : ''}
         </div>
       </td>
       <td style="padding: 12px 8px; text-align: center; color: #d1d1d6; font-size: 14px;">
-        ${item.quantity}
+        ${escapeHtml(item.quantity)}
       </td>
       <td style="padding: 12px 8px; text-align: right; color: #f5f5f7; font-size: 14px; font-weight: 600;">
         ₹${Number(item.total_price).toLocaleString('en-IN')}
@@ -57,9 +87,7 @@ export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddres
     )
     .join('');
 
-  const formattedAddress = shippingAddress
-    ? `${shippingAddress.line1}${shippingAddress.line2 ? `, ${shippingAddress.line2}` : ''}, ${shippingAddress.city}, ${shippingAddress.state} - ${shippingAddress.pincode}`
-    : 'No address provided';
+  const formattedAddress = formatSafeAddress(shippingAddress, 'No address provided');
 
   return `
 <!DOCTYPE html>
@@ -67,7 +95,7 @@ export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddres
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>New Order Alert: ${order.order_number}</title>
+  <title>New Order Alert: ${orderNumber}</title>
 </head>
 <body style="margin: 0; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #09090b; color: #f5f5f7;">
   <div style="max-width: 620px; margin: 0 auto; background-color: #121216; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.6);">
@@ -78,10 +106,10 @@ export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddres
         NEW STORE ORDER RECEIVED
       </div>
       <h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #ffffff;">
-        Order #${order.order_number}
+        Order #${orderNumber}
       </h1>
       <div style="font-size: 13px; color: #a1a1a6; margin-top: 6px;">
-        Total Paid: <strong style="color: #42fcff; font-size: 16px;">₹${Number(order.total_amount).toLocaleString('en-IN')}</strong> &bull; Status: <span style="background: #27272a; padding: 2px 8px; border-radius: 4px; color: #f5f5f7; text-transform: uppercase; font-size: 11px;">${order.status}</span>
+        Total Paid: <strong style="color: #42fcff; font-size: 16px;">₹${Number(order.total_amount).toLocaleString('en-IN')}</strong> &bull; Status: <span style="background: #27272a; padding: 2px 8px; border-radius: 4px; color: #f5f5f7; text-transform: uppercase; font-size: 11px;">${orderStatus}</span>
       </div>
     </div>
 
@@ -94,9 +122,9 @@ export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddres
           Customer & Shipping Details
         </div>
         <div style="font-size: 14px; color: #f5f5f7; line-height: 1.6;">
-          <div><strong>Name:</strong> ${customer.name || 'Valued Customer'}</div>
-          <div><strong>Email:</strong> <a href="mailto:${customer.email}" style="color: #42fcff; text-decoration: none;">${customer.email}</a></div>
-          <div><strong>Phone:</strong> ${customer.phone || shippingAddress?.phone || 'Not provided'}</div>
+          <div><strong>Name:</strong> ${customerName}</div>
+          <div><strong>Email:</strong> <a href="mailto:${customerEmail}" style="color: #42fcff; text-decoration: none;">${customerEmail}</a></div>
+          <div><strong>Phone:</strong> ${customerPhone}</div>
           <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #3f3f46;">
             <strong>Shipping Destination:</strong><br />
             ${formattedAddress}
@@ -125,7 +153,7 @@ export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddres
 
       <!-- CTA / Action Button -->
       <div style="text-align: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid #27272a;">
-        <a href="http://localhost:5173/admin" style="display: inline-block; background: #42fcff; color: #000000; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 8px; text-decoration: none; letter-spacing: 0.04em;">
+        <a href="${frontendUrl}/admin" style="display: inline-block; background: #42fcff; color: #000000; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 8px; text-decoration: none; letter-spacing: 0.04em;">
           Open Admin Panel to Manage Dispatch &rarr;
         </a>
       </div>
@@ -145,24 +173,28 @@ export const renderOwnerOrderAlertHtml = (order, customer, items, shippingAddres
  * Renders luxury branded Customer Order Confirmation Receipt HTML
  */
 export const renderCustomerReceiptHtml = (order, customer, items, shippingAddress) => {
+  const frontendUrl = escapeHtml(getFrontendUrl());
+  const orderNumber = escapeHtml(order.order_number);
+  const customerName = escapeHtml(customer.name || 'Valued Collector');
+
   const itemsHtml = items
     .map(
       (item) => `
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #222226;">
       <div style="display: flex; align-items: center; gap: 14px;">
         ${
-          item.hex_color
-            ? `<div style="width: 24px; height: 24px; border-radius: 50%; background: ${item.hex_color}; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0;"></div>`
+          isSafeHexColor(item.hex_color)
+            ? `<div style="width: 24px; height: 24px; border-radius: 50%; background: ${escapeHtml(item.hex_color)}; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0;"></div>`
             : ''
         }
         <div>
           <div style="font-size: 14px; font-weight: 600; color: #ffffff;">
-            ${item.product_title || 'Evoluir Device / Formula'}
+            ${escapeHtml(item.product_title || 'Evoluir Device / Formula')}
           </div>
           <div style="font-size: 12px; color: #8e8e93; margin-top: 3px;">
-            ${item.formula ? `<span style="text-transform: uppercase; color: #42fcff; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;">${item.formula}</span> &bull; ` : ''}
-            Shade: <span style="color: #e5e5ea;">${item.shade_name || item.variant_title}</span>
-            ${item.shade_code ? ` &bull; Code ${item.shade_code}` : ''}
+            ${item.formula ? `<span style="text-transform: uppercase; color: #42fcff; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;">${escapeHtml(item.formula)}</span> &bull; ` : ''}
+            Shade: <span style="color: #e5e5ea;">${escapeHtml(item.shade_name || item.variant_title)}</span>
+            ${item.shade_code ? ` &bull; Code ${escapeHtml(item.shade_code)}` : ''}
           </div>
         </div>
       </div>
@@ -171,16 +203,14 @@ export const renderCustomerReceiptHtml = (order, customer, items, shippingAddres
           ₹${Number(item.total_price).toLocaleString('en-IN')}
         </div>
         <div style="font-size: 12px; color: #8e8e93; margin-top: 2px;">
-          Qty: ${item.quantity}
+          Qty: ${escapeHtml(item.quantity)}
         </div>
       </div>
     </div>`
     )
     .join('');
 
-  const formattedAddress = shippingAddress
-    ? `${shippingAddress.line1}${shippingAddress.line2 ? `, ${shippingAddress.line2}` : ''}, ${shippingAddress.city}, ${shippingAddress.state} - ${shippingAddress.pincode}`
-    : 'Provided at checkout';
+  const formattedAddress = formatSafeAddress(shippingAddress, 'Provided at checkout');
 
   return `
 <!DOCTYPE html>
@@ -188,7 +218,7 @@ export const renderCustomerReceiptHtml = (order, customer, items, shippingAddres
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Evoluir Order #${order.order_number}</title>
+  <title>Your Evoluir Order #${orderNumber}</title>
 </head>
 <body style="margin: 0; padding: 32px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #050505; color: #e5e5ea;">
   <div style="max-width: 580px; margin: 0 auto; background: #0e0e11; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.85);">
@@ -202,7 +232,7 @@ export const renderCustomerReceiptHtml = (order, customer, items, shippingAddres
         Haute Performance Air Mist
       </div>
       <div style="display: inline-block; margin-top: 20px; padding: 4px 12px; border-radius: 20px; background: rgba(66, 252, 255, 0.1); border: 1px solid rgba(66, 252, 255, 0.25); color: #42fcff; font-size: 12px; font-weight: 600;">
-        Payment Confirmed &bull; Order #${order.order_number}
+        Payment Confirmed &bull; Order #${orderNumber}
       </div>
     </div>
 
@@ -211,7 +241,7 @@ export const renderCustomerReceiptHtml = (order, customer, items, shippingAddres
       
       <!-- Greeting -->
       <h2 style="margin: 0 0 10px; font-size: 20px; font-weight: 600; color: #ffffff;">
-        Thank you, ${customer.name || 'Valued Collector'}.
+        Thank you, ${customerName}.
       </h2>
       <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: #a1a1a6;">
         Your precision micro-mist order is confirmed and has entered the preparation queue. Our atelier will hand-inspect each formulation capsule prior to dispatch.
@@ -264,7 +294,7 @@ export const renderCustomerReceiptHtml = (order, customer, items, shippingAddres
 
       <!-- Track Order CTA -->
       <div style="text-align: center; margin-top: 24px;">
-        <a href="http://localhost:5173/orders" style="display: inline-block; background: #ffffff; color: #000000; font-weight: 700; font-size: 13px; padding: 12px 28px; border-radius: 8px; text-decoration: none; letter-spacing: 0.05em;">
+        <a href="${frontendUrl}/orders" style="display: inline-block; background: #ffffff; color: #000000; font-weight: 700; font-size: 13px; padding: 12px 28px; border-radius: 8px; text-decoration: none; letter-spacing: 0.05em;">
           Track Live Package Status &rarr;
         </a>
       </div>

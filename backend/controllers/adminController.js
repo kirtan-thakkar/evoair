@@ -1,15 +1,21 @@
 import * as orderService from '../services/orderService.js';
 import { AppError } from '../utils/errors.js';
 import { logger } from '../utils/logger.js';
+import { uuidSchema } from '../validators/commonValidators.js';
 
 export const listOrders = async (req, res, next) => {
   try {
-    const { status, search, page = 1, limit = 50 } = req.query;
+    const { status, search, page, limit } = req.query;
+    const parsedPage = parseInt(page, 10);
+    const parsedLimit = parseInt(limit, 10);
+    const safePage = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
+    const safeLimit = Number.isFinite(parsedLimit) ? Math.min(100, Math.max(1, parsedLimit)) : 20;
+
     const result = await orderService.getAllOrdersForAdmin({
       status,
       search,
-      page: parseInt(page, 10) || 1,
-      limit: parseInt(limit, 10) || 50,
+      page: safePage,
+      limit: safeLimit,
     });
 
     res.status(200).json({
@@ -23,12 +29,12 @@ export const listOrders = async (req, res, next) => {
 
 export const getOrder = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    if (!id) {
-      throw new AppError('Order ID parameter is required', 400);
+    const parsedId = uuidSchema.safeParse(req.params.id);
+    if (!parsedId.success) {
+      throw new AppError('Invalid order ID format', 400);
     }
 
-    const order = await orderService.getOrderByIdForAdmin(id);
+    const order = await orderService.getOrderByIdForAdmin(parsedId.data);
 
     res.status(200).json({
       status: 'success',
@@ -41,12 +47,13 @@ export const getOrder = async (req, res, next) => {
 
 export const updateOrderStatus = async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const parsedId = uuidSchema.safeParse(req.params.id);
+    if (!parsedId.success) {
+      throw new AppError('Invalid order ID format', 400);
+    }
+    const id = parsedId.data;
     const { status } = req.body;
 
-    if (!id) {
-      throw new AppError('Order ID parameter is required', 400);
-    }
     if (!status) {
       throw new AppError('Order status is required in request body', 400);
     }

@@ -451,8 +451,10 @@ export const getUserOrderById = async (userId, orderId) => {
 /**
  * Admin: Retrieve all orders across all customers with status filtering and customer search
  */
-export const getAllOrdersForAdmin = async ({ status, search, page = 1, limit = 50 }) => {
-  const offset = (Math.max(1, page) - 1) * limit;
+export const getAllOrdersForAdmin = async ({ status, search, page = 1, limit = 20 }) => {
+  const safePage = Number.isFinite(Number(page)) ? Math.max(1, Math.trunc(Number(page))) : 1;
+  const safeLimit = Number.isFinite(Number(limit)) ? Math.min(100, Math.max(1, Math.trunc(Number(limit)))) : 20;
+  const offset = (safePage - 1) * safeLimit;
 
   // Build conditions
   const conditions = [];
@@ -528,7 +530,7 @@ export const getAllOrdersForAdmin = async ({ status, search, page = 1, limit = 5
     .innerJoin(users, eq(orders.user_id, users.id))
     .where(whereClause)
     .orderBy(desc(orders.created_at))
-    .limit(limit)
+    .limit(safeLimit)
     .offset(offset);
 
   if (rawOrders.length === 0) {
@@ -536,9 +538,9 @@ export const getAllOrdersForAdmin = async ({ status, search, page = 1, limit = 5
       orders: [],
       pagination: {
         total,
-        page: Number(page),
-        limit: Number(limit),
-        totalPages: Math.ceil(total / limit) || 1,
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.ceil(total / safeLimit) || 1,
       },
     };
   }
@@ -598,9 +600,9 @@ export const getAllOrdersForAdmin = async ({ status, search, page = 1, limit = 5
     orders: enrichedOrders,
     pagination: {
       total,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(total / limit) || 1,
+      page: safePage,
+      limit: safeLimit,
+      totalPages: Math.ceil(total / safeLimit) || 1,
     },
   };
 };
@@ -670,17 +672,33 @@ export const getOrderByIdForAdmin = async (orderId) => {
   };
 };
 
+const ALLOWED_TRANSITIONS = {
+  pending_payment: ['paid', 'processing', 'cancelled'],
+  paid: ['processing', 'cancelled'],
+  processing: ['shipped', 'in_transit', 'cancelled'],
+  shipped: ['in_transit', 'delivered'],
+  in_transit: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
 /**
- * Admin: Update order status transition (processing -> in_transit -> delivered)
+ * Admin: Update order status transition with strict state machine enforcement
  */
 export const updateOrderStatusByAdmin = async (orderId, nextStatus) => {
-  const validStatuses = ['pending_payment', 'paid', 'processing', 'in_transit', 'shipped', 'delivered', 'cancelled'];
+  const validStatuses = Object.keys(ALLOWED_TRANSITIONS);
   if (!validStatuses.includes(nextStatus)) {
     throw new AppError(`Invalid order status: ${nextStatus}. Allowed: ${validStatuses.join(', ')}`, 400);
   }
 
   const [existingOrder] = await db
-    .select({ id: orders.id, status: orders.status, order_number: orders.order_number })
+    .select({
+      id: orders.id,
+      status: orders.status,
+      order_number: orders.order_number,
+      user_id: orders.user_id,
+      total_paise: orders.total_paise,
+    })
     .from(orders)
     .where(eq(orders.id, orderId))
     .limit(1);
@@ -689,10 +707,22 @@ export const updateOrderStatusByAdmin = async (orderId, nextStatus) => {
     throw new NotFoundError('Order not found');
   }
 
+  if (existingOrder.status === nextStatus) {
+    return existingOrder;
+  }
+
+  const allowedNext = ALLOWED_TRANSITIONS[existingOrder.status] || [];
+  if (!allowedNext.includes(nextStatus)) {
+    throw new AppError(
+      `Invalid status transition from '${existingOrder.status}' to '${nextStatus}'`,
+      409
+    );
+  }
+
   const [updatedOrder] = await db
     .update(orders)
     .set({ status: nextStatus })
-    .where(eq(orders.id, orderId))
+    .where(and(eq(orders.id, orderId), eq(orders.status, existingOrder.status)))
     .returning({
       id: orders.id,
       order_number: orders.order_number,
@@ -700,6 +730,10 @@ export const updateOrderStatusByAdmin = async (orderId, nextStatus) => {
       user_id: orders.user_id,
       total_paise: orders.total_paise,
     });
+
+  if (!updatedOrder) {
+    throw new AppError('Order status changed concurrently, please retry', 409);
+  }
 
   logger.info(
     {
@@ -750,7 +784,23 @@ export const getAdminKpis = async () => {
  */
 export const fulfillOrderPayment = async (orderId, paymentRecord = null, existingTx = null) => {
   const runInContext = async (tx) => {
-    const [order] = await tx
+    const [updatedOrder] = await tx
+      .update(orders)
+      .set({ status: 'processing' })
+      .where(and(eq(orders.id, orderId), eq(orders.status, 'pending_payment')))
+      .returning({
+        id: orders.id,
+        order_number: orders.order_number,
+        status: orders.status,
+        user_id: orders.user_id,
+        total_paise: orders.total_paise,
+      });
+
+    if (updatedOrder) {
+      return { order: updatedOrder, alreadyProcessed: false };
+    }
+
+    const [existingOrder] = await tx
       .select({
         id: orders.id,
         order_number: orders.order_number,
@@ -762,32 +812,15 @@ export const fulfillOrderPayment = async (orderId, paymentRecord = null, existin
       .where(eq(orders.id, orderId))
       .limit(1);
 
-    if (!order) {
+    if (!existingOrder) {
       throw new NotFoundError('Order not found');
     }
 
-    // Idempotency: If already processing or delivered, return cleanly without duplicate fulfillment
-    if (['processing', 'paid', 'shipped', 'in_transit', 'delivered'].includes(order.status)) {
-      logger.info(
-        { orderId, status: order.status },
-        '[PAYMENT_PROMISE] Order already fulfilled/processed, skipping duplicate fulfillment'
-      );
-      return { order, alreadyProcessed: true };
-    }
-
-    const [updatedOrder] = await tx
-      .update(orders)
-      .set({ status: 'processing' })
-      .where(eq(orders.id, orderId))
-      .returning({
-        id: orders.id,
-        order_number: orders.order_number,
-        status: orders.status,
-        user_id: orders.user_id,
-        total_paise: orders.total_paise,
-      });
-
-    return { order: updatedOrder, alreadyProcessed: false };
+    logger.info(
+      { orderId, status: existingOrder.status },
+      '[PAYMENT_PROMISE] Order already fulfilled/processed or non-pending, skipping duplicate fulfillment'
+    );
+    return { order: existingOrder, alreadyProcessed: true };
   };
 
   const result = existingTx ? await runInContext(existingTx) : await db.transaction(runInContext);
