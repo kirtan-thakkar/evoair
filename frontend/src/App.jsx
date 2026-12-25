@@ -18,7 +18,6 @@ import revealVideo from './assets/reveal-video.mp4';
 import Products from './components/Products';
 import Cart from './components/Cart';
 import CartNavButton from './components/CartIcon';
-import Checkout from './components/Checkout';
 import { AuthProvider } from './context/AuthContext';
 import { AuthNavButton } from './components/AuthModal';
 import { saveNavigationSource, scrollToTargetSection, getAppUrl } from './utils/navigation';
@@ -114,11 +113,12 @@ const MainApp = () => {
 
     window.__lenis = lenis;
 
+    let rafId;
     const raf = (time) => {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     };
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     // Sticky glass navbar effect on scroll and continuously track active section
     let scrollDebounce;
@@ -167,6 +167,8 @@ const MainApp = () => {
 
     // Clean up
     return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(scrollDebounce);
       window.removeEventListener('hashchange', handleHashChange);
       lenis.destroy();
       window.__lenis = null;
@@ -378,11 +380,17 @@ const MainApp = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (currentRoute === 'checkout') {
+      window.location.replace('/checkout');
+    }
+  }, [currentRoute]);
+
   if (currentRoute === 'cart') {
     return <Cart />;
   }
   if (currentRoute === 'checkout') {
-    return <Checkout />;
+    return null;
   }
   if (currentRoute === 'products' || currentRoute === 'evofills' || currentRoute === 'evobottles' || currentRoute === 'evomix' || currentRoute === 'evodrops') {
     return <Products />;

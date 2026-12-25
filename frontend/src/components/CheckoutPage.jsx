@@ -1,9 +1,8 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Layout from './Layout';
-import MagneticButton from './MagneticButton';
 import newLogo from '../assets/new-logo.png';
 import { useAuth } from '../context/AuthContext';
-import { useCart, clearCart } from '../utils/cart';
+import { useCart } from '../utils/cart';
 import { apiFetch } from '../utils/api';
 import { AuthNavButton, AuthModal } from './AuthModal';
 import { logUserAction } from '../utils/activityLogger';
@@ -39,7 +38,6 @@ const CheckoutPage = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [orderError, setOrderError] = useState('');
-  const [orderComplete, setOrderComplete] = useState(null);
   const [pendingOrderId, setPendingOrderId] = useState(null);
   const [countdownSeconds, setCountdownSeconds] = useState(300);
 
@@ -79,6 +77,9 @@ const CheckoutPage = () => {
         if (status === 'processing' || status === 'paid') {
           clearInterval(timerInterval);
           clearInterval(pollInterval);
+          if (typeof clearCart === 'function') {
+            clearCart();
+          }
           window.location.href = `/orders?status=success&orderId=${pendingOrderId}`;
         } else if (status === 'cancelled') {
           clearInterval(timerInterval);
@@ -95,7 +96,7 @@ const CheckoutPage = () => {
       clearInterval(timerInterval);
       clearInterval(pollInterval);
     };
-  }, [pendingOrderId]);
+  }, [pendingOrderId, clearCart]);
 
   // Pre-fill user information when available
   useEffect(() => {
@@ -284,10 +285,6 @@ const CheckoutPage = () => {
 
       const { actionUrl, params } = payuJson.data;
 
-      if (typeof clearCart === 'function') {
-        clearCart();
-      }
-
       // Dynamically submit POST form to PayU Hosted Checkout portal in a new tab
       const form = document.createElement('form');
       form.method = 'POST';
@@ -395,11 +392,9 @@ const CheckoutPage = () => {
         {/* ── Top Navigation Bar ── */}
         <nav className="checkout-nav">
           <div className="checkout-nav-left">
-            {!orderComplete && (
-              <a href="/cart" className="checkout-back-link">
-                ← Return to Cart
-              </a>
-            )}
+            <a href="/cart" className="checkout-back-link">
+              ← Return to Cart
+            </a>
             <a href="/" className="checkout-nav-logo">
               <img src={newLogo} alt="Evoluir" />
               <span className="checkout-nav-wordmark">Evoluir</span>
@@ -412,73 +407,7 @@ const CheckoutPage = () => {
 
         {/* ── Main Container ── */}
         <main className="checkout-container">
-          {orderComplete ? (
-            /* ── Order Complete Celebration State ── */
-            <div className="checkout-success-wrap">
-              <div className="checkout-success-icon">✓</div>
-              <h1 className="checkout-success-title">Order Confirmed</h1>
-              <p className="checkout-success-sub">
-                Thank you for acquiring Evoluir. Your order has been recorded and is being prepared for dispatch.
-              </p>
-
-              <div className="checkout-success-card">
-                <div className="checkout-success-row">
-                  <span>Order Number</span>
-                  <span style={{ color: '#42fcff', fontFamily: 'Satoshi-Variable, Satoshi, sans-serif', fontWeight: 700, fontSize: '14px', letterSpacing: '0.04em' }}>
-                    #{orderComplete.order_number || (orderComplete.id ? orderComplete.id.slice(0, 8).toUpperCase() : 'EVO')}
-                  </span>
-                </div>
-                <div className="checkout-success-row">
-                  <span>Order Status</span>
-                  <span style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    {orderComplete.status}
-                  </span>
-                </div>
-                <div className="checkout-success-row">
-                  <span>Total Amount</span>
-                  <span>₹{((orderComplete.total_paise || 0) / 100).toLocaleString('en-IN')}</span>
-                </div>
-                <div className="checkout-success-row">
-                  <span>Expected Delivery</span>
-                  <span style={{ color: '#42fcff' }}>
-                    {orderComplete.expected_delivery_date
-                      ? new Date(orderComplete.expected_delivery_date).toLocaleDateString('en-IN', {
-                          weekday: 'long',
-                          month: 'short',
-                          day: 'numeric',
-                        })
-                      : 'Within 4–6 Business Days'}
-                  </span>
-                </div>
-                <div className="checkout-success-row">
-                  <span>Shipping Destination</span>
-                  <span>
-                    {shippingAddress.name}, {shippingAddress.city} ({shippingAddress.pincode})
-                  </span>
-                </div>
-              </div>
-
-              <div className="checkout-success-actions">
-                <MagneticButton
-                  href="/products"
-                  className="btn-primary"
-                  style={{ padding: '14px 28px', fontSize: '12px' }}
-                >
-                  Continue Shopping
-                </MagneticButton>
-                <MagneticButton
-                  href="/"
-                  className="btn-secondary"
-                  style={{ padding: '14px 24px', fontSize: '12px' }}
-                >
-                  Return to Home
-                </MagneticButton>
-              </div>
-            </div>
-          ) : (
-            /* ── Active Checkout Screen ── */
-            <>
-              <div className="checkout-header">
+          <div className="checkout-header">
                 <span className="checkout-sub-label">Evoluir · Secure Checkout</span>
                 <h1 className="checkout-title">Shipping & Order Review</h1>
                 <p className="checkout-desc">
@@ -742,8 +671,6 @@ const CheckoutPage = () => {
                   </div>
                 </div>
               </div>
-            </>
-          )}
         </main>
 
         {/* ── Auth Modal if sign in needed ── */}

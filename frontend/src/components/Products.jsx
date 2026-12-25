@@ -102,7 +102,7 @@ export const CompleteYourKit = () => (
         <p className="ck-acc-desc">
           Want to use your own foundation? Buy our empty, refillable capsules. Pack of 20.
         </p>
-        <div className="ck-acc-price">₹2,500</div>
+        <div className="ck-acc-price">₹1,799</div>
         <MagneticButton className="btn-secondary" style={{ marginTop: '20px' }} href="#evobottles">
           View
         </MagneticButton>
@@ -741,7 +741,7 @@ const Products = () => {
                     Professional-grade, empty, and reusable refill capsules for your Evo-Air device. Mix your own foundations, serums, or sunscreens and transform them into a micro-fine airbrush mist for a flawless finish.
                   </p>
                   <div className="ck-price-block">
-                    <span className="ck-price">₹2,500</span>
+                    <span className="ck-price">₹1,799</span>
                     <span className="ck-price-note">Pack of 20 · Free shipping</span>
                   </div>
                   <div className="ck-option-panel ck-fill-selector">
@@ -796,8 +796,8 @@ const Products = () => {
                           sku: 'EVO-BOTTLE-20',
                           name: 'Evo-Bottles Refill Capsules',
                           subtitle: 'Pack of 20 empty refillable capsules',
-                          price: '₹2,500',
-                          numericPrice: 2500,
+                          price: '₹1,799',
+                          numericPrice: 1799,
                           image: heroCapsules,
                         });
                         triggerAddedFeedback('evobottles');
@@ -815,8 +815,8 @@ const Products = () => {
                           sku: 'EVO-BOTTLE-20',
                           name: 'Evo-Bottles Refill Capsules',
                           subtitle: 'Pack of 20 empty refillable capsules',
-                          price: '₹2,500',
-                          numericPrice: 2500,
+                          price: '₹1,799',
+                          numericPrice: 1799,
                           image: heroCapsules,
                         });
                       }}
