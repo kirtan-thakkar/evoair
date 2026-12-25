@@ -23,6 +23,10 @@ import texture2 from '../assets/texture2.png';
 import { defaultShadeByFormula, fillFormulas } from '../data/productOptions';
 import { navigateBack, getAppUrl } from '../utils/navigation';
 
+// Single flag to toggle the early-days "1 free Evo-Bottle shade with every Evo-Air" promo.
+// Set VITE_FREE_BOTTLE_PROMO=false in frontend .env to turn off without code changes.
+const FREE_BOTTLE_PROMO = import.meta.env.VITE_FREE_BOTTLE_PROMO !== 'false';
+
 const evoDropsShellModules = import.meta.glob('../assets/evodrops-frames/shell_*.webp', {
   eager: true,
   import: 'default',
@@ -608,6 +612,10 @@ const Products = () => {
   const selectedDropsFormula = fillFormulas.find(formula => formula.id === selectedDropsFormulaId);
   const [selectedDropsShadeByFormula, setSelectedDropsShadeByFormula] = useState(defaultShadeByFormula);
   const selectedDropsShade = selectedDropsShadeByFormula[selectedDropsFormulaId];
+  const [selectedDeviceFormulaId, setSelectedDeviceFormulaId] = useState(fillFormulas[0].id);
+  const selectedDeviceFormula = fillFormulas.find(formula => formula.id === selectedDeviceFormulaId);
+  const [selectedDeviceShadeByFormula, setSelectedDeviceShadeByFormula] = useState(defaultShadeByFormula);
+  const selectedDeviceShade = selectedDeviceShadeByFormula[selectedDeviceFormulaId];
   const [dropsProgress, setDropsProgress] = useState(0);
   const [mixProgress, setMixProgress] = useState(0);
   const [addedProductKey, setAddedProductKey] = useState(null);
@@ -639,6 +647,41 @@ const Products = () => {
   const handleBuyNow = (item) => {
     addToCart(item);
     window.location.href = getAppUrl('cart');
+  };
+
+  const handleAddEvoAir = (redirectToCart = false) => {
+    addToCart({
+      id: 'evo-air-device',
+      productSlug: 'evoair',
+      isDevice: true,
+      sku: 'EVO-AIR-DEVICE',
+      name: 'Evo-Air Cordless Device',
+      subtitle: 'Includes EvoMix, Charging Cable, Travel Case, Device Cleaner Liquid & Brush',
+      price: '₹14,999',
+      numericPrice: 14999,
+      image: evoairRender,
+    });
+    if (FREE_BOTTLE_PROMO && selectedDeviceFormula && selectedDeviceShade) {
+      addToCart({
+        id: `evo-bottles-${selectedDeviceFormula.id}-${selectedDeviceShade.code}`,
+        productSlug: 'evo-bottles',
+        name: `Evo-Bottles (${selectedDeviceFormula.name})`,
+        subtitle: `Shade: ${selectedDeviceShade.code} ${selectedDeviceShade.name} · Complimentary with Evo-Air`,
+        formulaId: selectedDeviceFormula.id,
+        formulaName: selectedDeviceFormula.name,
+        shadeCode: selectedDeviceShade.code,
+        shadeName: selectedDeviceShade.name,
+        shadeSwatch: selectedDeviceShade.color,
+        price: '₹1,799',
+        numericPrice: 1799,
+        image: heroCapsules,
+      });
+    }
+    if (redirectToCart) {
+      window.location.href = getAppUrl('cart');
+    } else {
+      triggerAddedFeedback('evoair');
+    }
   };
 
   const handleAddEvoMix = (feedbackKey) => {
@@ -740,8 +783,16 @@ const Products = () => {
       image: evoairRender,
       alt: 'Evo-Air cordless airbrush device',
       imgClass: 'shop-all-img--evoair',
-      actionLabel: addedProductKey === 'shop-evoair' ? 'Added to Bag' : 'Add to Bag',
+      actionLabel: FREE_BOTTLE_PROMO
+        ? 'Choose Free Shade'
+        : addedProductKey === 'shop-evoair'
+        ? 'Added to Bag'
+        : 'Add to Bag',
       onAction: () => {
+        if (FREE_BOTTLE_PROMO) {
+          openProductDetail('evoair');
+          return;
+        }
         addToCart({
           id: 'evo-air-device',
           productSlug: 'evoair',
@@ -1461,43 +1512,81 @@ const Products = () => {
                     Our flagship cordless airbrush device. Micro-mist technology atomizes makeup into a weightless finish with zero brushes or sponges.
                   </p>
 
+                  {FREE_BOTTLE_PROMO && (
+                    <>
+                      <div className="ed-selector-group">
+                        <div className="ed-section-label">
+                          Free Evo-Bottle Formula · <span style={{ color: '#42fcff' }}>Included</span>
+                        </div>
+                        <div className="ed-formula-row" role="radiogroup" aria-label="Choose free Evo-Bottle formula">
+                          {fillFormulas.map((formula) => {
+                            const isSelected = selectedDeviceFormulaId === formula.id;
+                            return (
+                              <button
+                                key={formula.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                className={`ed-formula-btn${isSelected ? ' is-selected' : ''}`}
+                                onClick={() => setSelectedDeviceFormulaId(formula.id)}
+                              >
+                                {formula.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="ed-selector-group">
+                        <div className="ed-section-label ed-shade-readout">
+                          <span>Free Shade</span>
+                          <span className="ed-shade-dash">—</span>
+                          <span className="ed-shade-active-name">
+                            {selectedDeviceShade.code} {selectedDeviceShade.name}
+                          </span>
+                        </div>
+                        <div className="ed-swatch-row" role="radiogroup" aria-label="Choose free Evo-Bottle shade">
+                          {selectedDeviceFormula.shades.map((shade) => {
+                            const isSelected = selectedDeviceShade.code === shade.code;
+                            return (
+                              <button
+                                key={shade.code}
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                aria-label={`${shade.code} ${shade.name}`}
+                                className={`ed-swatch-btn${isSelected ? ' is-selected' : ''}`}
+                                style={{ '--swatch': shade.color }}
+                                onClick={() =>
+                                  setSelectedDeviceShadeByFormula((prev) => ({
+                                    ...prev,
+                                    [selectedDeviceFormulaId]: shade,
+                                  }))
+                                }
+                              >
+                                <span className="ed-swatch-tooltip" aria-hidden="true">
+                                  {shade.code} {shade.name}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
                   <div className="ed-cta-row">
                     <button
                       type="button"
                       className={`ed-add-to-bag-btn${addedProductKey === 'evoair' ? ' is-added' : ''}`}
-                      onClick={() => {
-                        addToCart({
-                          id: 'evo-air-device',
-                          productSlug: 'evoair',
-                          isDevice: true,
-                          sku: 'EVO-AIR-DEVICE',
-                          name: 'Evo-Air Cordless Device',
-                          subtitle: 'Includes EvoMix, Charging Cable, Travel Case, Device Cleaner Liquid & Brush',
-                          price: '₹14,999',
-                          numericPrice: 14999,
-                          image: evoairRender,
-                        });
-                        triggerAddedFeedback('evoair');
-                      }}
+                      onClick={() => handleAddEvoAir(false)}
                     >
                       <AddToCartLabel added={addedProductKey === 'evoair'} />
                     </button>
                     <button
                       type="button"
                       className="ed-buy-now-btn"
-                      onClick={() =>
-                        handleBuyNow({
-                          id: 'evo-air-device',
-                          productSlug: 'evoair',
-                          isDevice: true,
-                          sku: 'EVO-AIR-DEVICE',
-                          name: 'Evo-Air Cordless Device',
-                          subtitle: 'Includes EvoMix, Charging Cable, Travel Case, Device Cleaner Liquid & Brush',
-                          price: '₹14,999',
-                          numericPrice: 14999,
-                          image: evoairRender,
-                        })
-                      }
+                      onClick={() => handleAddEvoAir(true)}
                     >
                       Buy Now
                     </button>
