@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -8,22 +8,8 @@ import Noise from './components/Noise';
 import Iridescence from './components/Iridescence';
 import TextReveal from './components/TextReveal';
 import MagneticButton from './components/MagneticButton';
-import AirflowMist from './components/AirflowMist'; // Unused
-
-import Plasma from './components/Plasma'; // Unused
-import ModelViewer from './components/ModelViewer';
-import Masonry from './components/Masonry';
-import AccordionGallery from './components/AccordionGallery';
-import BlackHole from './components/BlackHole';
 import { ButterflyLogo, NavLogo } from './components/ButterflyLogo';
-import pricingImage from './assets/product-pricing.png';
 import girlDither from './assets/girl dither.jpg';
-import spray1 from './assets/spray1.png';
-import texture1 from './assets/texture1.png';
-import texture2 from './assets/texture2.png';
-import heroCapsules from './assets/hero-capsules.png';
-import portrait1 from './assets/portrait1.png';
-import evoairRender from './assets/evoair-render.png';
 import trioEvoAir from './assets/trio-evoair.png';
 import trioEvoMix from './assets/trio-evomix.png';
 import trioEvoFills from './assets/trio-evofills.png';
@@ -32,46 +18,15 @@ import revealVideo from './assets/reveal-video.mp4';
 import Products from './components/Products';
 import Cart from './components/Cart';
 import CartNavButton from './components/CartIcon';
-import EvoFills from './components/EvoFills';
-import EvoBottles from './components/EvoBottles';
 import Checkout from './components/Checkout';
 import { AuthProvider } from './context/AuthContext';
 import { AuthNavButton } from './components/AuthModal';
-import { saveNavigationSource, scrollToTargetSection, navigateBack, getAppUrl } from './utils/navigation';
+import { saveNavigationSource, scrollToTargetSection, getAppUrl } from './utils/navigation';
+
+const BlackHole = lazy(() => import('./components/BlackHole'));
 
 // Register GSAP ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
-
-const TECH_ACCORDION_ITEMS = [
-  {
-    image: texture1,
-    value: '38',
-    unit: 'dB',
-    label: 'Near-silent operation',
-    alt: '38dB acoustic dampening'
-  },
-  {
-    image: evoairRender,
-    value: '60',
-    unit: 'mins',
-    label: 'Full charge autonomy',
-    alt: '60 mins wireless runtime'
-  },
-  {
-    image: texture2,
-    value: 'Dual',
-    unit: 'Flow',
-    label: 'Air & formula precision controller',
-    alt: 'DualFlow aerodynamics'
-  },
-  {
-    image: portrait1,
-    value: '3',
-    unit: 'mins',
-    label: 'To flawless finish',
-    alt: '3 mins finish'
-  }
-];
 
 const resolveCurrentRoute = () => {
   if (typeof window === 'undefined') return 'home';
@@ -724,7 +679,9 @@ const MainApp = () => {
             className="black-hole-stage"
             style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}
           >
-            <BlackHole />
+            <Suspense fallback={null}>
+              <BlackHole />
+            </Suspense>
           </div>
           {/* Seamless gradient and blur fade transition from the 3D model section */}
           <div className="black-hole-top-fade" aria-hidden="true" />

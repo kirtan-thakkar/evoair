@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
 import CartNavButton from './CartIcon';
 import { AuthNavButton } from './AuthModal';
-import BlackHole from './BlackHole';
 import { NavLogo } from './ButterflyLogo';
 import ShadeFormulaSelector from './ShadeFormulaSelector';
 import evoairRender from '../assets/evoair-render.png';
@@ -13,6 +12,9 @@ import evodropsHero from '../assets/evodrops-hero.jpg';
 import evodropsLiquidMask from '../assets/evodrops-liquid-mask.png';
 import evodropsLiquidShading from '../assets/evodrops-liquid-shading.png';
 import evodropsLiquidSpecular from '../assets/evodrops-liquid-specular.png';
+import evodropsShellThumb from '../assets/evodrops-frames/shell_001.webp';
+import evodropsShadingThumb from '../assets/evodrops-frames/shading_001.webp';
+import evomixFrameThumb from '../assets/evomix-frames/frame_001.jpg';
 import evofillShell from '../assets/evofill-shell.png';
 import evofillWindowShading from '../assets/evofill-window-shading.png';
 import heroCapsules from '../assets/hero-capsules.png';
@@ -24,477 +26,58 @@ import texture2 from '../assets/texture2.png';
 import { defaultShadeByFormula, fillFormulas, FREE_BOTTLE_PROMO } from '../data/productOptions';
 import { navigateBack, getAppUrl } from '../utils/navigation';
 
-const evoDropsShellModules = import.meta.glob('../assets/evodrops-frames/shell_*.webp', {
-  eager: true,
-  import: 'default',
-});
-const evoDropsShadingModules = import.meta.glob('../assets/evodrops-frames/shading_*.webp', {
-  eager: true,
-  import: 'default',
-});
-const evoDropsShellUrls = Object.keys(evoDropsShellModules)
-  .sort()
-  .map((key) => evoDropsShellModules[key]);
-const evoDropsShadingUrls = Object.keys(evoDropsShadingModules)
-  .sort()
-  .map((key) => evoDropsShadingModules[key]);
+const BlackHole = lazy(() => import('./BlackHole'));
 
-const evoDropsAssetCache = [];
-let evoDropsPreloaded = false;
-
-function preloadEvoDropsAssets(onReady) {
-  if (typeof window === 'undefined') return;
-  if (evoDropsPreloaded) {
-    if (evoDropsAssetCache[0]?.shell?.complete && evoDropsAssetCache[0]?.shading?.complete && onReady) {
-      onReady();
-    }
-    return;
-  }
-  evoDropsPreloaded = true;
-  evoDropsShellUrls.forEach((shellSrc, idx) => {
-    const shell = new Image();
-    shell.decoding = 'async';
-    shell.src = shellSrc;
-    const shading = new Image();
-    shading.decoding = 'async';
-    shading.src = evoDropsShadingUrls[idx] || '';
-
-    const notifyIfReady = () => {
-      if (idx === 0 && shell.complete && shading.complete && onReady) {
-        onReady();
-      }
-    };
-    shell.onload = () => {
-      shell.decode?.().catch(() => {});
-      notifyIfReady();
-    };
-    shading.onload = () => {
-      shading.decode?.().catch(() => {});
-      notifyIfReady();
-    };
-    evoDropsAssetCache[idx] = { shell, shading };
-  });
-}
-
-function parseHexColor(hex) {
-  const clean = (hex || '#d8a978').replace('#', '');
-  const full = clean.length === 3
-    ? clean.split('').map((c) => c + c).join('')
-    : clean;
-  const num = parseInt(full, 16);
-  if (Number.isNaN(num)) return [216, 169, 120];
-  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-}
-
-const EvoDrops360Viewer = ({ progress, onChange, shadeColor, editorial = false }) => {
-  const canvasRef = useRef(null);
-  const offscreenRef = useRef(null);
-  const targetRef = useRef(progress);
-  const currentRef = useRef(progress);
-  const targetRgbRef = useRef(parseHexColor(shadeColor));
-  const currentRgbRef = useRef(parseHexColor(shadeColor));
-  const needsDrawRef = useRef(true);
-  const rafRef = useRef(null);
-  const returnTimeoutRef = useRef(null);
-  const returnRafRef = useRef(null);
-  const dragStateRef = useRef({ active: false, startX: 0, startProgress: 0 });
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const totalFrames = evoDropsShellUrls.length;
-
-  const cancelReturnToZero = () => {
-    if (returnTimeoutRef.current) {
-      clearTimeout(returnTimeoutRef.current);
-      returnTimeoutRef.current = null;
-    }
-    if (returnRafRef.current) {
-      cancelAnimationFrame(returnRafRef.current);
-      returnRafRef.current = null;
-    }
-  };
-
-  const scheduleReturnToZero = () => {
-    cancelReturnToZero();
-    returnTimeoutRef.current = setTimeout(() => {
-      let lastTime = performance.now();
-      const step = (now) => {
-        if (dragStateRef.current.active) return;
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        const current = targetRef.current;
-        if (current <= 0.001) {
-          onChange(0);
-          returnRafRef.current = null;
-          return;
-        }
-        const next = current * Math.exp(-dt * 5);
-        onChange(next < 0.001 ? 0 : next);
-        returnRafRef.current = requestAnimationFrame(step);
-      };
-      returnRafRef.current = requestAnimationFrame(step);
-    }, 500);
-  };
-
-  useEffect(() => {
-    return () => cancelReturnToZero();
-  }, []);
-
-  useEffect(() => {
-    if (dragStateRef.current.active) {
-      const jump = progress - targetRef.current;
-      if (jump > 0.5) currentRef.current += 1;
-      else if (jump < -0.5) currentRef.current -= 1;
-    }
-    targetRef.current = progress;
-    needsDrawRef.current = true;
-  }, [progress]);
-
-  useEffect(() => {
-    targetRgbRef.current = parseHexColor(shadeColor);
-    needsDrawRef.current = true;
-  }, [shadeColor]);
-
-  useEffect(() => {
-    const drawFrame = () => {
-      const canvas = canvasRef.current;
-      if (!canvas || totalFrames === 0) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const wrapped = ((currentRef.current % 1) + 1) % 1;
-      const idx = Math.min(totalFrames - 1, Math.round(wrapped * (totalFrames - 1)));
-      let entry = evoDropsAssetCache[idx];
-      if (
-        !entry?.shell?.complete ||
-        !entry?.shading?.complete ||
-        entry.shell.naturalWidth === 0 ||
-        entry.shading.naturalWidth === 0
-      ) {
-        entry = evoDropsAssetCache[0];
-        if (!entry?.shell?.complete || !entry?.shading?.complete) return;
-      }
-
-      if (!offscreenRef.current) {
-        const off = document.createElement('canvas');
-        off.width = 480;
-        off.height = 720;
-        offscreenRef.current = off;
-      }
-      const off = offscreenRef.current;
-      const octx = off.getContext('2d');
-      if (!octx) return;
-
-      const [r, g, b] = currentRgbRef.current;
-      const rgbString = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
-
-      octx.clearRect(0, 0, 480, 720);
-      octx.globalCompositeOperation = 'source-over';
-      octx.fillStyle = rgbString;
-      octx.fillRect(0, 0, 480, 720);
-      octx.globalCompositeOperation = 'multiply';
-      octx.drawImage(entry.shading, 0, 0, 480, 720);
-      octx.globalCompositeOperation = 'source-over';
-      octx.drawImage(entry.shell, 0, 0, 480, 720);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
-    };
-
-    preloadEvoDropsAssets(() => {
-      needsDrawRef.current = true;
-      drawFrame();
-    });
-    drawFrame();
-
-    let running = true;
-    const tick = () => {
-      if (!running) return;
-      let dirty = needsDrawRef.current;
-      needsDrawRef.current = false;
-
-      const pDiff = targetRef.current - currentRef.current;
-      if (Math.abs(pDiff) > 0.0005) {
-        currentRef.current += pDiff * 0.24;
-        dirty = true;
-      } else if (currentRef.current !== targetRef.current) {
-        currentRef.current = targetRef.current;
-        dirty = true;
-      }
-
-      const cRgb = currentRgbRef.current;
-      const tRgb = targetRgbRef.current;
-      for (let i = 0; i < 3; i += 1) {
-        const cDiff = tRgb[i] - cRgb[i];
-        if (Math.abs(cDiff) > 0.25) {
-          cRgb[i] += cDiff * 0.14;
-          dirty = true;
-        } else if (cRgb[i] !== tRgb[i]) {
-          cRgb[i] = tRgb[i];
-          dirty = true;
-        }
-      }
-
-      if (dirty) drawFrame();
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => {
-      running = false;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [totalFrames]);
-
-  const handlePointerDown = (e) => {
-    cancelReturnToZero();
-    setHasInteracted(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    dragStateRef.current = {
-      active: true,
-      startX: e.clientX,
-      startProgress: progress,
-    };
-  };
-
-  const handlePointerMove = (e) => {
-    if (!dragStateRef.current.active || totalFrames === 0) return;
-    const dx = e.clientX - dragStateRef.current.startX;
-    const next = ((dragStateRef.current.startProgress + dx / 300) % 1 + 1) % 1;
-    onChange(next);
-  };
-
-  const handlePointerEnd = () => {
-    dragStateRef.current.active = false;
-    scheduleReturnToZero();
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      cancelReturnToZero();
-      setHasInteracted(true);
-      const step = e.key === 'ArrowRight' ? 1 / 24 : -1 / 24;
-      const next = ((progress + step) % 1 + 1) % 1;
-      onChange(next);
-      scheduleReturnToZero();
-    }
-  };
-
-  const angle = Math.round(progress * 360);
-  const progressPct = progress * 100;
-
-  return (
-    <div className={editorial ? 'evodrops-editorial-360 evodrops-static' : 'evomix-360 evodrops-static'}>
-      {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
-      <div className="evodrops-static-stage">
-        <img
-          src={evodropsHero}
-          alt="EvoDrops pigment bottle"
-          className="evodrops-static-img"
-          draggable="false"
-        />
-        <div
-          className="evodrops-liquid-tint"
-          aria-hidden="true"
-          style={{
-            backgroundColor: shadeColor,
-            WebkitMaskImage: `url(${evodropsLiquidMask})`,
-            maskImage: `url(${evodropsLiquidMask})`,
-          }}
-        />
-        <img
-          src={evodropsLiquidShading}
-          alt=""
-          aria-hidden="true"
-          className="evodrops-liquid-shading"
-          draggable="false"
-        />
-        <img
-          src={evodropsLiquidSpecular}
-          alt=""
-          aria-hidden="true"
-          className="evodrops-liquid-specular"
-          draggable="false"
-        />
-      </div>
+const EvoDrops360Viewer = ({ shadeColor, editorial = false }) => (
+  <div className={editorial ? 'evodrops-editorial-360 evodrops-static' : 'evomix-360 evodrops-static'}>
+    {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
+    <div className="evodrops-static-stage">
+      <img
+        src={evodropsHero}
+        alt="EvoDrops pigment bottle"
+        className="evodrops-static-img"
+        draggable="false"
+      />
+      <div
+        className="evodrops-liquid-tint"
+        aria-hidden="true"
+        style={{
+          backgroundColor: shadeColor,
+          WebkitMaskImage: `url(${evodropsLiquidMask})`,
+          maskImage: `url(${evodropsLiquidMask})`,
+        }}
+      />
+      <img
+        src={evodropsLiquidShading}
+        alt=""
+        aria-hidden="true"
+        className="evodrops-liquid-shading"
+        draggable="false"
+      />
+      <img
+        src={evodropsLiquidSpecular}
+        alt=""
+        aria-hidden="true"
+        className="evodrops-liquid-specular"
+        draggable="false"
+      />
     </div>
-  );
-};
+  </div>
+);
 
-const evoMixFrameModules = import.meta.glob('../assets/evomix-frames/*.jpg', {
-  eager: true,
-  import: 'default',
-});
-const evoMixFrames = Object.keys(evoMixFrameModules)
-  .sort()
-  .map((key) => evoMixFrameModules[key]);
-
-const evoMixImageCache = [];
-let evoMixPreloaded = false;
-
-function preloadEvoMixFrames(onFirstReady) {
-  if (typeof window === 'undefined') return;
-  if (evoMixPreloaded) {
-    if (evoMixImageCache[0]?.complete && onFirstReady) onFirstReady();
-    return;
-  }
-  evoMixPreloaded = true;
-  evoMixFrames.forEach((src, idx) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = src;
-    img.onload = () => {
-      img.decode?.().catch(() => {});
-      if (idx === 0 && onFirstReady) onFirstReady();
-    };
-    evoMixImageCache[idx] = img;
-  });
-}
-
-const EvoMix360Viewer = ({ progress, onChange, editorial = false }) => {
-  const canvasRef = useRef(null);
-  const targetRef = useRef(progress);
-  const currentRef = useRef(progress);
-  const rafRef = useRef(null);
-  const returnTimeoutRef = useRef(null);
-  const returnRafRef = useRef(null);
-  const dragStateRef = useRef({ active: false, startX: 0, startProgress: 0 });
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const total = evoMixFrames.length;
-
-  const cancelReturnToZero = () => {
-    if (returnTimeoutRef.current) {
-      clearTimeout(returnTimeoutRef.current);
-      returnTimeoutRef.current = null;
-    }
-    if (returnRafRef.current) {
-      cancelAnimationFrame(returnRafRef.current);
-      returnRafRef.current = null;
-    }
-  };
-
-  const scheduleReturnToZero = () => {
-    cancelReturnToZero();
-    returnTimeoutRef.current = setTimeout(() => {
-      let lastTime = performance.now();
-      const step = (now) => {
-        if (dragStateRef.current.active) return;
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        const current = targetRef.current;
-        if (current <= 0.001) {
-          onChange(0);
-          returnRafRef.current = null;
-          return;
-        }
-        const next = current * Math.exp(-dt * 5);
-        onChange(next < 0.001 ? 0 : next);
-        returnRafRef.current = requestAnimationFrame(step);
-      };
-      returnRafRef.current = requestAnimationFrame(step);
-    }, 500);
-  };
-
-  useEffect(() => {
-    return () => cancelReturnToZero();
-  }, []);
-
-  useEffect(() => {
-    if (dragStateRef.current.active) {
-      const jump = progress - targetRef.current;
-      if (jump > 0.5) currentRef.current += 1;
-      else if (jump < -0.5) currentRef.current -= 1;
-    }
-    targetRef.current = progress;
-  }, [progress]);
-
-  useEffect(() => {
-    const drawFrame = (p) => {
-      const canvas = canvasRef.current;
-      if (!canvas || total === 0) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const clamped = ((p % 1) + 1) % 1;
-      const idx = Math.min(total - 1, Math.round(clamped * (total - 1)));
-      const img = evoMixImageCache[idx];
-      if (img && img.complete && img.naturalWidth > 0) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      }
-    };
-
-    preloadEvoMixFrames(() => drawFrame(currentRef.current));
-    drawFrame(currentRef.current);
-
-    let running = true;
-    const tick = () => {
-      if (!running) return;
-      const diff = targetRef.current - currentRef.current;
-      if (Math.abs(diff) > 0.0005) {
-        currentRef.current += diff * 0.24;
-        drawFrame(currentRef.current);
-      } else if (currentRef.current !== targetRef.current) {
-        currentRef.current = targetRef.current;
-        drawFrame(currentRef.current);
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => {
-      running = false;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [total]);
-
-  const handlePointerDown = (e) => {
-    cancelReturnToZero();
-    setHasInteracted(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    dragStateRef.current = {
-      active: true,
-      startX: e.clientX,
-      startProgress: progress,
-    };
-  };
-
-  const handlePointerMove = (e) => {
-    if (!dragStateRef.current.active || total === 0) return;
-    const dx = e.clientX - dragStateRef.current.startX;
-    const next = ((dragStateRef.current.startProgress + dx / 300) % 1 + 1) % 1;
-    onChange(next);
-  };
-
-  const handlePointerEnd = () => {
-    dragStateRef.current.active = false;
-    scheduleReturnToZero();
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      cancelReturnToZero();
-      setHasInteracted(true);
-      const step = e.key === 'ArrowRight' ? 1 / 24 : -1 / 24;
-      const next = ((progress + step) % 1 + 1) % 1;
-      onChange(next);
-      scheduleReturnToZero();
-    }
-  };
-
-  return (
-    <div className={editorial ? 'evodrops-editorial-360 evomix-carousel' : 'evomix-360 evomix-carousel'}>
-      {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
-      <div className="evomix-carousel-stage">
-        <img
-          src={evomixHero}
-          alt="EvoMix refillable head"
-          className={editorial ? 'evomix-360-img is-editorial evomix-carousel-img' : 'evomix-360-img evomix-carousel-img'}
-          draggable="false"
-        />
-      </div>
+const EvoMix360Viewer = ({ editorial = false }) => (
+  <div className={editorial ? 'evodrops-editorial-360 evomix-carousel' : 'evomix-360 evomix-carousel'}>
+    {editorial && <div className="evodrops-ambient-aura" aria-hidden="true" />}
+    <div className="evomix-carousel-stage">
+      <img
+        src={evomixHero}
+        alt="EvoMix refillable head"
+        className={editorial ? 'evomix-360-img is-editorial evomix-carousel-img' : 'evomix-360-img evomix-carousel-img'}
+        draggable="false"
+      />
     </div>
-  );
-};
+  </div>
+);
 
 // Preserved for cart and accessory flows as requested
 export const CompleteYourKit = () => (
@@ -690,7 +273,7 @@ const Products = () => {
       subtitle: 'Self-refillable top · Compatible with EvoAir',
       price: '₹1,500',
       numericPrice: 1500,
-      image: evoMixFrames[0],
+      image: evomixFrameThumb,
     });
     triggerAddedFeedback(feedbackKey);
   };
@@ -708,7 +291,7 @@ const Products = () => {
       shadeSwatch: selectedDropsShade.color,
       price: '₹1,500',
       numericPrice: 1500,
-      image: evoDropsShellUrls[0],
+      image: evodropsShellThumb,
     });
     triggerAddedFeedback(feedbackKey);
   };
@@ -823,7 +406,7 @@ const Products = () => {
       name: 'EvoMix',
       description: 'Self-refillable head compatible with the Evo-Air device.',
       price: '₹1,500',
-      image: evoMixFrames[0],
+      image: evomixFrameThumb,
       alt: 'EvoMix refillable head',
       imgClass: 'shop-all-img--evomix',
       actionLabel: addedProductKey === 'shop-evomix' ? 'Added to Bag' : 'Add to Bag',
@@ -834,8 +417,8 @@ const Products = () => {
       name: 'EvoDrops',
       description: 'Concentrated 15 ml pigment drops for custom-blended coverage.',
       price: '₹1,500',
-      image: evoDropsShellUrls[0],
-      shadingMask: evoDropsShadingUrls[0],
+      image: evodropsShellThumb,
+      shadingMask: evodropsShadingThumb,
       shadeColor: cycledDropsShade?.color,
       shadeLabel: cycledDropsShade?.name,
       alt: 'EvoDrops pigment bottle',
@@ -1293,7 +876,7 @@ const Products = () => {
                           subtitle: 'Self-refillable top · Compatible with EvoAir',
                           price: '₹1,500',
                           numericPrice: 1500,
-                          image: evoMixFrames[0],
+                          image: evomixFrameThumb,
                         })
                       }
                     >
@@ -1385,7 +968,7 @@ const Products = () => {
                           shadeSwatch: selectedDropsShade.color,
                           price: '₹1,500',
                           numericPrice: 1500,
-                          image: evoDropsShellUrls[0],
+                          image: evodropsShellThumb,
                         })
                       }
                     >
@@ -1640,7 +1223,9 @@ const Products = () => {
       {/* Full Size Black Hole Footer */}
       <footer className="black-hole-footer" style={{ position: 'relative', width: '100%', height: 'clamp(520px, 70vh, 760px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', padding: 0, background: 'transparent', borderTop: 'none' }}>
         <div className="black-hole-stage" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
-          <BlackHole />
+          <Suspense fallback={null}>
+            <BlackHole />
+          </Suspense>
         </div>
         <div className="footer-content" style={{ position: 'relative', zIndex: 10, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: '40px 50px', background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)', pointerEvents: 'none' }}>
           <div className="footer-copy" style={{ flex: 1, textAlign: 'left', alignSelf: 'center' }}>© 2026 Evoluir.<br/>All rights reserved.</div>

@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
-import BlackHole from './BlackHole';
 import { NavLogo } from './ButterflyLogo';
 import heroCapsules from '../assets/hero-capsules.png';
 import evoairRender from '../assets/evoair-render.png';
@@ -10,6 +9,8 @@ import { AuthNavButton, AuthModal } from './AuthModal';
 import { useAuth } from '../context/AuthContext';
 import { navigateBack, getAppUrl } from '../utils/navigation';
 import { FREE_BOTTLE_PROMO } from '../data/productOptions';
+
+const BlackHole = lazy(() => import('./BlackHole'));
 
 const formatCurrency = (val) => {
   return new Intl.NumberFormat('en-IN', {
@@ -633,7 +634,9 @@ const Cart = () => {
             className="black-hole-stage"
             style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}
           >
-            <BlackHole />
+            <Suspense fallback={null}>
+              <BlackHole />
+            </Suspense>
           </div>
           <div
             className="footer-content"
