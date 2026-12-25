@@ -62,6 +62,10 @@ export const resolveVariantId = (item) => {
     const name = String(item.name || item.product_name || '').toLowerCase();
     if (id.startsWith('evofills') || id.includes('fill') || name.includes('evo-fills') || name.includes('refill')) {
       targetSlug = 'evo-fills';
+    } else if (id.startsWith('evodrops') || id.includes('drop') || name.includes('evodrops')) {
+      targetSlug = 'evo-drops';
+    } else if (id.startsWith('evomix') || id.includes('evomix') || name.includes('evomix')) {
+      targetSlug = 'evo-mix';
     } else if (id.startsWith('evo-bottles') || id.includes('bottle') || name.includes('evo-bottles')) {
       targetSlug = 'evo-bottles';
     } else if (id.startsWith('evo-air') || id === 'evoair' || name.includes('evo-air') || name.includes('evoair') || item.isDevice) {
@@ -115,6 +119,14 @@ export const resolveVariantId = (item) => {
       }
       if (prod.slug === 'evo-fills') {
         const match = prod.variants.find((v) => v.sku?.includes('FILL'));
+        if (match && !shade) return match.id;
+      }
+      if (prod.slug === 'evo-mix') {
+        const match = prod.variants.find((v) => v.sku === 'EVO-MIX-HEAD') || prod.variants[0];
+        if (match) return match.id;
+      }
+      if (prod.slug === 'evo-drops') {
+        const match = prod.variants.find((v) => v.sku?.includes('DROP'));
         if (match && !shade) return match.id;
       }
     }
@@ -173,6 +185,37 @@ export const resolveVariantId = (item) => {
     };
     if (shade && btlMap[shade]) return btlMap[shade];
     return '11111111-1111-4111-8111-000000000052';
+  }
+
+  if (targetSlug === 'evo-mix') {
+    return '44444444-4444-4444-8444-000000000001';
+  }
+
+  if (targetSlug === 'evo-drops') {
+    const dropMap = {
+      '02': '55555555-5555-4555-8555-000000000001',
+      '03': '55555555-5555-4555-8555-000000000002',
+      '06': '55555555-5555-4555-8555-000000000003',
+      '07': '55555555-5555-4555-8555-000000000004',
+      '10': '55555555-5555-4555-8555-000000000005',
+      '11': '55555555-5555-4555-8555-000000000006',
+      '14': '55555555-5555-4555-8555-000000000007',
+      '15': '55555555-5555-4555-8555-000000000008',
+      '18': '55555555-5555-4555-8555-000000000009',
+      '19': '55555555-5555-4555-8555-000000000010',
+      'B01': '55555555-5555-4555-8555-000000000011',
+      'B02': '55555555-5555-4555-8555-000000000012',
+      'B03': '55555555-5555-4555-8555-000000000013',
+      'B04': '55555555-5555-4555-8555-000000000014',
+      'B05': '55555555-5555-4555-8555-000000000015',
+      'H01': '55555555-5555-4555-8555-000000000021',
+      'H02': '55555555-5555-4555-8555-000000000022',
+      'H03': '55555555-5555-4555-8555-000000000023',
+      'H04': '55555555-5555-4555-8555-000000000024',
+      'H05': '55555555-5555-4555-8555-000000000025',
+    };
+    if (shade && dropMap[shade]) return dropMap[shade];
+    return '55555555-5555-4555-8555-000000000001';
   }
 
   if (targetSlug === 'evoair') {
@@ -426,6 +469,10 @@ export const useCart = (isAuthenticated = false, authReady = true) => {
                   it.product_slug ||
                   (it.isDevice || it.id === 'evo-air-device'
                     ? 'evoair'
+                    : it.id?.startsWith('evomix')
+                    ? 'evo-mix'
+                    : it.id?.startsWith('evodrops')
+                    ? 'evo-drops'
                     : it.id?.startsWith('evo-bottles')
                     ? 'evo-bottles'
                     : it.id?.startsWith('evofills')

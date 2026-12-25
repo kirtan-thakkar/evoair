@@ -1,67 +1,149 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '../utils/cart';
+import { useAuth } from '../context/AuthContext';
+import { saveNavigationSource, getAppUrl } from '../utils/navigation';
+import iconBag from '../assets/icon-bag.png';
+
+const isCartPage = () => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase();
+  return path.endsWith('/cart') || path.endsWith('/cart.html') || window.location.hash === '#cart';
+};
+
+const getShortBagName = (name = '') => {
+  const lower = name.toLowerCase();
+  if (lower.includes('evofill') || lower.includes('evo-fill')) return 'EvoFills';
+  if (lower.includes('evomix') || lower.includes('evo-mix')) return 'EvoMix';
+  if (lower.includes('evodrop') || lower.includes('evo-drop')) return 'EvoDrops';
+  if (lower.includes('evoair') || lower.includes('evo-air')) return 'EvoAir';
+  return name.split(' ')[0] || name;
+};
 
 export const CartNavButton = ({ className = '', style = {} }) => {
-  const { totalCount } = useCart();
+  const { isAuthenticated, authReady } = useAuth();
+  const { totalCount } = useCart(isAuthenticated, authReady);
+  const [expandedItem, setExpandedItem] = useState(null);
+  const [displayItem, setDisplayItem] = useState(null);
+  const [bagGlow, setBagGlow] = useState(false);
+  const expandTimerRef = useRef(null);
+  const unmountTimerRef = useRef(null);
+  const glowTimerRef = useRef(null);
+
+  useEffect(() => {
+    const handleAdded = (event) => {
+      const addedItem = event?.detail?.item || null;
+      if (!addedItem) return;
+
+      setBagGlow(false);
+      if (expandTimerRef.current) clearTimeout(expandTimerRef.current);
+      if (unmountTimerRef.current) clearTimeout(unmountTimerRef.current);
+      if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
+
+      setDisplayItem(addedItem);
+      requestAnimationFrame(() => setExpandedItem(addedItem));
+
+      expandTimerRef.current = setTimeout(() => {
+        setExpandedItem(null);
+        unmountTimerRef.current = setTimeout(() => {
+          setDisplayItem(null);
+        }, 780);
+        setBagGlow(true);
+        glowTimerRef.current = setTimeout(() => setBagGlow(false), 750);
+      }, 2000);
+    };
+
+    window.addEventListener('evoair_cart_added', handleAdded);
+    return () => {
+      window.removeEventListener('evoair_cart_added', handleAdded);
+      if (expandTimerRef.current) clearTimeout(expandTimerRef.current);
+      if (unmountTimerRef.current) clearTimeout(unmountTimerRef.current);
+      if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
+    };
+  }, []);
+
+  if (isCartPage()) {
+    return null;
+  }
+
+  const navigateToCart = (e) => {
+    saveNavigationSource();
+    if (isCartPage()) {
+      e.preventDefault();
+      return;
+    }
+  };
+
+  const formattedCount = String(totalCount).padStart(2, '0');
+  const isExpanded = Boolean(expandedItem);
 
   return (
-    <a
-      href="/cart"
-      className={`cart-nav-link ${className}`}
-      aria-label={`Shopping cart with ${totalCount} items`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        color: 'inherit',
-        textDecoration: 'none',
-        padding: '8px 12px',
-        ...style,
-      }}
-    >
-      <svg
-        width="19"
-        height="19"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ display: 'block' }}
+    <div className="cart-nav-wrapper">
+      <a
+        href={getAppUrl('cart')}
+        onClick={navigateToCart}
+        className={`cart-nav-link ${totalCount > 0 ? 'has-items' : ''} ${isExpanded ? 'is-expanded' : ''} ${bagGlow ? 'is-bag-glow' : ''} ${className}`}
+        aria-label={`Bag (${totalCount} ${totalCount === 1 ? 'item' : 'items'})`}
+        style={style}
       >
-        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-        <line x1="3" y1="6" x2="21" y2="6" />
-        <path d="M16 10a4 4 0 0 1-8 0" />
-      </svg>
-      {totalCount > 0 && (
-        <span
-          className="cart-badge-count"
-          style={{
-            position: 'absolute',
-            top: '2px',
-            right: '2px',
-            background: 'var(--accent, #f24c27)',
-            color: '#fff',
-            fontSize: '9px',
-            fontWeight: '700',
-            fontFamily: "'Satoshi', sans-serif",
-            minWidth: '15px',
-            height: '15px',
-            borderRadius: '999px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '0 3px',
-            lineHeight: 1,
-            boxShadow: '0 0 8px rgba(242, 76, 39, 0.6)',
-          }}
-        >
-          {totalCount}
+        <span className={`cart-expand-slot${isExpanded ? ' is-open' : ''}`} aria-hidden={!isExpanded}>
+          {displayItem && (
+            <span className="cart-expand-content">
+              {displayItem.shadeSwatch ? (
+                <span
+                  className="cart-expand-swatch"
+                  style={{ backgroundColor: displayItem.shadeSwatch }}
+                  aria-hidden="true"
+                />
+              ) : displayItem.image ? (
+                <img
+                  src={displayItem.image}
+                  alt=""
+                  className="cart-expand-thumb"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span className="cart-expand-meta">
+                <span className="cart-expand-name">{getShortBagName(displayItem.name)}</span>
+              </span>
+            </span>
+          )}
         </span>
-      )}
-    </a>
+
+        <img
+          src={iconBag}
+          alt=""
+          className="cart-nav-icon"
+          aria-hidden="true"
+          style={{ width: '16px', height: '16px', objectFit: 'contain' }}
+        />
+        <span className="cart-nav-label">
+          Bag
+          {totalCount > 0 && (
+            <span className="cart-sup-slot" aria-hidden="true">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={formattedCount}
+                  className="cart-sup-digits"
+                  initial={{ y: '100%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  exit={{ y: '-100%', opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {formattedCount}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          )}
+        </span>
+      </a>
+
+      <span className="sr-only" role="status" aria-live="polite">
+        {expandedItem
+          ? `Added ${expandedItem.name}${expandedItem.shadeName ? ` ${expandedItem.shadeName}` : ''} to your bag. Your bag now has ${totalCount} ${totalCount === 1 ? 'item' : 'items'}.`
+          : ''}
+      </span>
+    </div>
   );
 };
 
