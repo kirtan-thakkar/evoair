@@ -208,7 +208,7 @@ html.lenis, html.lenis body {
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 40px), 1060px);
+  width: min(calc(100% - 40px), 860px);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -1406,9 +1406,9 @@ section {
 }
 
 .tech-stat {
-  background: var(--bg-glass);
+  background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(var(--blur-glass));
-  border: 1px solid var(--border-glass);
+  border: 1px solid transparent;
   border-radius: 24px;
   padding: 40px;
   text-align: center;
@@ -2417,7 +2417,7 @@ footer {
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 40px), 1060px);
+  width: min(calc(100% - 40px), 860px);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -2802,7 +2802,7 @@ footer {
 
 .ck-price-note {
   font-family: 'Satoshi', sans-serif !important;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
   color: var(--text-secondary);
@@ -3625,7 +3625,7 @@ footer {
     margin-bottom: 24px;
   }
   .ck-price-note {
-    font-size: 9.5px;
+    font-size: 12px;
     letter-spacing: 0.12em;
     line-height: 1.45;
     border-left: 1px solid rgba(255, 255, 255, 0.15);
@@ -6629,8 +6629,8 @@ footer.evoluir-flow-controller,
 .af-editorial-body {
   position: relative;
   z-index: 1;
-  margin: 0;
-  max-width: 390px;
+  margin: 16px 0 0;
+  max-width: 360px;
   text-align: left;
   font-size: clamp(14px, 1.15vw, 16px);
   line-height: 1.7;
@@ -9046,4 +9046,18 @@ footer.evoluir-flow-controller,
 .cart-free-shade-cta {
   font-weight: 600;
   white-space: nowrap;
+}
+/* ── Landing Page Usability Refinements ── */
+.tech-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.reveal-intro-cta {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
 }

@@ -188,10 +188,10 @@ const seed = async () => {
       ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVOAIR, idPrefix: '11111111-1111-4111-8111-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (_s, n) => `EVO-${n}`, pricePaise: 1499900, stockQty: 50 }),
       ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVOAIR, idPrefix: '11111111-1111-4111-8111-0000000000', formula: 'blush', shades: BLUSH_SHADES, idOffset: 11, skuFn: (s) => `EVO-${s.code}`, pricePaise: 1499900, stockQty: 40 }),
       ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVOAIR, idPrefix: '11111111-1111-4111-8111-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `EVO-${s.code}`, pricePaise: 1499900, stockQty: 40 }),
-      // ── Evo-Fills Refill Variants ──
-      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (s) => `FILL-FND-${s.code}`, pricePaise: 280000, stockQty: 60 }),
+      // ── Evo-Fills Refill Variants (₹2,500) ──
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'foundation', shades: FOUNDATION_SHADES, idOffset: 1, skuFn: (s) => `FILL-FND-${s.code}`, pricePaise: 250000, stockQty: 60 }),
       ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'blush', shades: BLUSH_SHADES, idOffset: 11, skuFn: (s) => `FILL-BLUSH-${s.code}`, pricePaise: 250000, stockQty: 50 }),
-      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `FILL-HL-${s.code}`, pricePaise: 265000, stockQty: 45 }),
+      ...buildShadeVariants({ productId: SEED_PRODUCT_IDS.EVO_FILLS, idPrefix: '22222222-2222-4222-8222-0000000000', formula: 'highlighter', shades: HIGHLIGHTER_SHADES, idOffset: 21, skuFn: (s) => `FILL-HL-${s.code}`, pricePaise: 250000, stockQty: 45 }),
       // ── Legacy Evo-Fill 10-Pack Refills (₹2,500) ──
       {
         id: '11111111-1111-4111-8111-000000000051',

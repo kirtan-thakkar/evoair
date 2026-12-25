@@ -534,6 +534,14 @@ const MainApp = () => {
               <h2 className="reveal-intro-title" style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(20px)' }}>
                 <ShinyText text="EVOAIR" speed={3} color="#99999c" shineColor="#ffffff" spread={120} />
               </h2>
+              <a
+                href={getAppUrl('products#evoair')}
+                className="btn-primary reveal-intro-cta"
+                onClick={() => saveNavigationSource()}
+                style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(16px)' }}
+              >
+                Shop Evo-Air
+              </a>
               <div className="reveal-intro-subtitle" style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(20px)' }}>
                 DEBUT OF THE STARCAST COLLECTION
               </div>
@@ -602,9 +610,9 @@ const MainApp = () => {
                 <TextReveal><em>disappear.</em></TextReveal>
               </h2>
             </div>
-            {/* Desktop Masonry Grid */}
+            {/* Desktop 2×2 Specification Grid */}
             <div className="tech-masonry-desktop">
-              <Masonry columns={2} gap={24}>
+              <div className="tech-stats-grid">
                 <div className="tech-stat">
                   <div className="tech-stat-value">38<span className="tech-stat-unit">dB</span></div>
                   <div className="tech-stat-label">Near-silent operation</div>
@@ -621,7 +629,7 @@ const MainApp = () => {
                   <div className="tech-stat-value">3<span className="tech-stat-unit">mins</span></div>
                   <div className="tech-stat-label">To flawless finish</div>
                 </div>
-              </Masonry>
+              </div>
             </div>
 
             {/* Mobile 2×2 Specification Grid */}

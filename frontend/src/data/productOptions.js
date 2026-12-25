@@ -2,7 +2,7 @@ export const fillFormulas = [
   {
     id: 'foundation',
     name: 'Foundation',
-    price: '₹2,800',
+    price: '₹2,500',
     note: '1 skin-tone EvoFill · 15 ml',
     shades: [
       { code: '02', name: 'Halo', color: '#d8a978' },
@@ -20,7 +20,7 @@ export const fillFormulas = [
   {
     id: 'blush',
     name: 'Blush',
-    price: '₹2,800',
+    price: '₹2,500',
     note: '1 soft-focus color EvoFill · 15 ml',
     shades: [
       { code: 'B01', name: 'Terra Nova', color: '#a84f34' },
@@ -33,7 +33,7 @@ export const fillFormulas = [
   {
     id: 'highlighter',
     name: 'Highlighter',
-    price: '₹2,800',
+    price: '₹2,500',
     note: '1 luminous finish EvoFill · 15 ml',
     shades: [
       { code: 'H01', name: 'Moonveil', color: '#e9d9c6' },
