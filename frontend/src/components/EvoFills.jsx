@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
+import CartNavButton from './CartIcon';
 import BlackHole from './BlackHole';
-import newLogo from '../assets/new-logo.png';
+import { NavLogo } from './ButterflyLogo';
 import heroCapsules from '../assets/hero-capsules.png';
 import texture1 from '../assets/texture1.png';
 import portrait1 from '../assets/portrait1.png';
@@ -29,11 +30,9 @@ const EvoFills = () => {
     <Layout>
       <div className="ck-page">
       <nav className="ck-nav">
-        <a href="#home" className="nav-logo">
-          <img src={newLogo} alt="Evoluir" style={{ height: '22px' }} />
-          <span className="nav-wordmark">Evoluir</span>
-        </a>
+        <NavLogo href="#home" ariaLabel="Evoluir Home" />
         <div className="nav-right">
+          <CartNavButton />
           <MagneticButton className="btn-secondary" style={{ padding: '8px 20px', fontSize: '9px' }}
             onClick={() => window.location.hash = '#home'}>
             Back
@@ -46,8 +45,11 @@ const EvoFills = () => {
           <div className="ck-title">Evo-Fills</div>
           <div className="ck-subtitle-line">Blush Beyond Beauty</div>
           <p className="ck-desc">
-            Powered by precision beauty technology, this next-generation liquid blush delivers controlled, even color with every application. Its advanced lightweight formula blends effortlessly into the skin, creating a seamless, airbrushed flush that looks naturally diffused.
+            Formulated for airbrush precision, this liquid blush lays down controlled, even color with every pass. The weightless texture settles cleanly into skin for a soft, diffused flush with an airbrushed finish.
           </p>
+          <div className="ck-mobile-product-visual">
+            <img src={heroCapsules} alt="Evo-Fills Capsules" className="ck-product-img" />
+          </div>
           <div className="ck-price-block">
             <span className="ck-price">{selectedFormula.price}</span>
             <span className="ck-price-note">{selectedFormula.note} · Free shipping</span>
@@ -225,7 +227,7 @@ const EvoFills = () => {
       </section>
 
       {/* ── BlackHole Footer ── */}
-      <footer className="black-hole-footer" style={{ position: 'relative', width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', padding: 0, background: 'transparent', borderTop: 'none' }}>
+      <footer className="black-hole-footer" style={{ position: 'relative', width: '100%', height: 'clamp(520px, 70vh, 760px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', padding: 0, background: 'transparent', borderTop: 'none' }}>
         <div className="black-hole-stage" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
           <BlackHole />
         </div>

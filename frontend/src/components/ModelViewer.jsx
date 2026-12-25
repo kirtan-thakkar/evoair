@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import '@google/model-viewer';
 
-const ModelViewer = ({ src = '/HEER_AS-10-1000010.glb', alt = 'Evo Air Device 3D Model' }) => {
+const ModelViewer = ({ src, alt = "3D Model" }) => {
   const modelRef = useRef(null);
 
   useEffect(() => {
@@ -11,8 +11,9 @@ const ModelViewer = ({ src = '/HEER_AS-10-1000010.glb', alt = 'Evo Air Device 3D
     const applyMatteBlack = () => {
       const materials = modelViewer.model?.materials;
       if (materials) {
-        materials.forEach((material) => {
+        materials.forEach(material => {
           if (material.pbrMetallicRoughness) {
+            // Deep matte black
             material.pbrMetallicRoughness.setBaseColorFactor([0.02, 0.02, 0.02, 1]);
             material.pbrMetallicRoughness.setRoughnessFactor(0.85);
             material.pbrMetallicRoughness.setMetallicFactor(0.3);
@@ -21,32 +22,33 @@ const ModelViewer = ({ src = '/HEER_AS-10-1000010.glb', alt = 'Evo Air Device 3D
       }
     };
 
+    // Apply immediately if already loaded
     if (modelViewer.model) {
       applyMatteBlack();
     }
-
+    
     modelViewer.addEventListener('load', applyMatteBlack);
+
     return () => {
       modelViewer.removeEventListener('load', applyMatteBlack);
     };
   }, []);
 
   return (
-    <div
-      style={{
-        width: '100%',
-        height: '500px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        animation: 'softHover 4s ease-in-out infinite alternate'
-      }}
-    >
+    <div style={{ 
+      width: '100%', 
+      height: '100%', 
+      display: 'flex', 
+      justifyContent: 'center', 
+      alignItems: 'center',
+      animation: 'softHover 4s ease-in-out infinite alternate',
+      overflow: 'visible'
+    }}>
       <style>
         {`
           @keyframes softHover {
-            from { transform: translateY(10px); }
-            to { transform: translateY(-10px); }
+            from { transform: translateY(8px); }
+            to { transform: translateY(-8px); }
           }
           @keyframes pulseLight {
             0% { filter: drop-shadow(0 0 8px rgba(252, 66, 255, 0.05)) drop-shadow(0 0 8px rgba(66, 252, 255, 0.05)); }
@@ -74,7 +76,8 @@ const ModelViewer = ({ src = '/HEER_AS-10-1000010.glb', alt = 'Evo Air Device 3D
         bounds="tight"
         className="ambient-lit-model"
         style={{ width: '100%', height: '100%', outline: 'none' }}
-      />
+      >
+      </model-viewer>
     </div>
   );
 };

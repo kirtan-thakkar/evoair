@@ -27,7 +27,8 @@ export default function BlackHole() {
 
     const isMobile = window.innerWidth <= 900;
     const offsetX = isMobile ? 0 : mount.clientWidth * -0.25;
-    camera.setViewOffset(mount.clientWidth, mount.clientHeight, offsetX, 0, mount.clientWidth, mount.clientHeight);
+    const offsetY = isMobile ? mount.clientHeight * 0.08 : mount.clientHeight * 0.04;
+    camera.setViewOffset(mount.clientWidth, mount.clientHeight, offsetX, offsetY, mount.clientWidth, mount.clientHeight);
 
     let renderer;
     try {
@@ -364,11 +365,13 @@ export default function BlackHole() {
         if (!mount) return;
         const w = mount.clientWidth;
         const h = mount.clientHeight;
+        if (w === 0 || h === 0) return;
         camera.aspect = w / h;
         
         const isMobile = window.innerWidth <= 900;
         const offsetX = isMobile ? 0 : w * -0.25;
-        camera.setViewOffset(w, h, offsetX, 0, w, h);
+        const offsetY = isMobile ? h * 0.08 : h * 0.04;
+        camera.setViewOffset(w, h, offsetX, offsetY, w, h);
         
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);

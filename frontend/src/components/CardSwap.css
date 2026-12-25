@@ -3,9 +3,6 @@
   margin: 0 auto;
   perspective: 1000px;
   overflow: visible;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -16,9 +13,9 @@
   top: 50%;
   left: 50%;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #0d0d10;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0f0f0f;
+
   transform-style: preserve-3d;
   will-change: transform;
   backface-visibility: hidden;
@@ -26,14 +23,8 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .card-swap-container {
-    position: relative !important;
-    margin: 0 auto !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    transform: none !important;
+    transform: translateX(-14px);
   }
 }

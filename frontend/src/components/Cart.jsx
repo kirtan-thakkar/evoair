@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
 import BlackHole from './BlackHole';
-import newLogo from '../assets/new-logo.png';
+import { NavLogo } from './ButterflyLogo';
 import heroCapsules from '../assets/hero-capsules.png';
 import evoairRender from '../assets/evoair-render.png';
 import { useCart } from '../utils/cart';
 import { AuthNavButton, AuthModal } from './AuthModal';
 import { useAuth } from '../context/AuthContext';
+import { navigateBack, getAppUrl } from '../utils/navigation';
 
 const formatCurrency = (val) => {
   return new Intl.NumberFormat('en-IN', {
@@ -64,14 +65,36 @@ const Cart = () => {
       <div className="cart-page">
         {/* Navigation */}
         <nav className="ck-nav">
-          <a href="/" className="nav-logo">
-            <img src={newLogo} alt="Evoluir" style={{ height: '22px' }} />
-            <span className="nav-wordmark">Evoluir</span>
-          </a>
+          <div className="ck-nav-left" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <a
+              href={getAppUrl()}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateBack('/');
+              }}
+              className="ck-back-btn"
+              aria-label="Go back"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+            </a>
+            <NavLogo href={getAppUrl()} ariaLabel="Evoluir Home" />
+          </div>
           <div className="nav-right" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <AuthNavButton />
             <MagneticButton
-              href="/products"
+              href={getAppUrl('products')}
               className="btn-secondary"
               style={{ padding: '8px 20px', fontSize: '9px' }}
             >

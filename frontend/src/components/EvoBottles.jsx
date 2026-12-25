@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import MagneticButton from './MagneticButton';
+import CartNavButton from './CartIcon';
 import BlackHole from './BlackHole';
-import newLogo from '../assets/new-logo.png';
+import { NavLogo } from './ButterflyLogo';
 import heroCapsules from '../assets/hero-capsules.png';
 import texture1 from '../assets/texture1.png';
 import portrait1 from '../assets/portrait1.png';
@@ -30,11 +31,9 @@ const EvoBottles = () => {
       <div className="ck-page">
       {/* ── Sticky Nav ── */}
       <nav className="ck-nav">
-        <a href="#home" className="nav-logo">
-          <img src={newLogo} alt="Evoluir" style={{ height: '22px' }} />
-          <span className="nav-wordmark">Evoluir</span>
-        </a>
+        <NavLogo href="#home" ariaLabel="Evoluir Home" />
         <div className="nav-right">
+          <CartNavButton />
           <MagneticButton className="btn-secondary" style={{ padding: '8px 20px', fontSize: '9px' }}
             onClick={() => window.location.hash = '#home'}>
             Back
@@ -48,11 +47,11 @@ const EvoBottles = () => {
           <div className="ck-title">Evo-Bottles</div>
           <div className="ck-subtitle-line">Your Signature Blend. Perfected.</div>
           <p className="ck-desc">
-            Professional-grade refillable capsules for your Evo-Air device. Mix your own foundations, serums, or sunscreens and transform them into a micro-fine airbrush mist for a flawless finish.
+            Professional-grade, empty, and reusable refill capsules for your Evo-Air device. Mix your own foundations, serums, or sunscreens and transform them into a micro-fine airbrush mist for a flawless finish.
           </p>
           <div className="ck-price-block">
             <span className="ck-price">₹1,799</span>
-            <span className="ck-price-note">1 Bottle · Free shipping</span>
+            <span className="ck-price-note">Pack of 20 · Free shipping</span>
           </div>
           <div className="ck-option-panel ck-fill-selector">
             <div className="ck-option-kicker">Choose Formula</div>
@@ -105,7 +104,7 @@ const EvoBottles = () => {
           </div>
         </div>
         <div className="ck-hero-right">
-          <img src={heroCapsules} alt="Evo-Bottles Refill Capsules" className="ck-product-img" />
+          <img src={heroCapsules} alt="Evo-Bottles Empty Capsules" className="ck-product-img" />
         </div>
       </section>
 
@@ -149,7 +148,7 @@ const EvoBottles = () => {
             <div className="bento-content">
               <div className="ck-include-number">01</div>
               <div className="ck-include-name">Mix & Fill</div>
-              <p className="bento-p">Pour your favorite liquid foundation, serum, or toner into the Evo-Bottle.</p>
+              <p className="bento-p">Pour your favorite liquid foundation, serum, or toner into the empty Evo-Bottle.</p>
             </div>
             <img src={portrait1} alt="Application" className="bento-img bento-img-tall" />
           </div>
@@ -219,14 +218,14 @@ const EvoBottles = () => {
       </section>
 
       {/* ── BlackHole Footer ── */}
-      <footer className="black-hole-footer" style={{ position: 'relative', width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', padding: 0, background: 'transparent', borderTop: 'none' }}>
+      <footer className="black-hole-footer" style={{ position: 'relative', width: '100%', height: 'clamp(520px, 70vh, 760px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', padding: 0, background: 'transparent', borderTop: 'none' }}>
         <div className="black-hole-stage" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
           <BlackHole />
         </div>
         <div className="footer-content" style={{ position: 'relative', zIndex: 10, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: '40px 50px', background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)', pointerEvents: 'none' }}>
           <div className="footer-copy" style={{ flex: 1, textAlign: 'left', alignSelf: 'center' }}>© 2026 Evoluir.<br/>All rights reserved.</div>
           <div className="footer-logo" style={{ color: '#ffffff', flex: 1, textAlign: 'center', lineHeight: 1 }}>Evoluir</div>
-          <div className="footer-copy" style={{ flex: 1, textAlign: 'right', alignSelf: 'center' }}>Evo-Bottles<br/>Reusable Capsules</div>
+          <div className="footer-copy" style={{ flex: 1, textAlign: 'right', alignSelf: 'center' }}>Evo-Bottles<br/>Empty Reusable Capsules</div>
         </div>
       </footer>
       </div>
