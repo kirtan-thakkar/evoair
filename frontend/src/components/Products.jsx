@@ -20,12 +20,8 @@ import texture1 from '../assets/texture1.png';
 import portrait1 from '../assets/portrait1.png';
 import spray1 from '../assets/spray1.png';
 import texture2 from '../assets/texture2.png';
-import { defaultShadeByFormula, fillFormulas } from '../data/productOptions';
+import { defaultShadeByFormula, fillFormulas, FREE_BOTTLE_PROMO } from '../data/productOptions';
 import { navigateBack, getAppUrl } from '../utils/navigation';
-
-// Single flag to toggle the early-days "1 free Evo-Bottle shade with every Evo-Air" promo.
-// Set VITE_FREE_BOTTLE_PROMO=false in frontend .env to turn off without code changes.
-const FREE_BOTTLE_PROMO = import.meta.env.VITE_FREE_BOTTLE_PROMO !== 'false';
 
 const evoDropsShellModules = import.meta.glob('../assets/evodrops-frames/shell_*.webp', {
   eager: true,

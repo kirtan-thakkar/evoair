@@ -50,3 +50,7 @@ export const defaultShadeByFormula = {
   blush: fillFormulas[1].shades[1],
   highlighter: fillFormulas[2].shades[0],
 };
+
+// Single toggle for the early-days "1 free Evo-Bottle shade per Evo-Air device" promo.
+// Set VITE_FREE_BOTTLE_PROMO=false in frontend .env to disable without code changes.
+export const FREE_BOTTLE_PROMO = import.meta.env.VITE_FREE_BOTTLE_PROMO !== 'false';

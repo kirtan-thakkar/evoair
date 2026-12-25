@@ -9,8 +9,7 @@ import { useCart } from '../utils/cart';
 import { AuthNavButton, AuthModal } from './AuthModal';
 import { useAuth } from '../context/AuthContext';
 import { navigateBack, getAppUrl } from '../utils/navigation';
-
-const FREE_BOTTLE_PROMO = import.meta.env.VITE_FREE_BOTTLE_PROMO !== 'false';
+import { FREE_BOTTLE_PROMO } from '../data/productOptions';
 
 const formatCurrency = (val) => {
   return new Intl.NumberFormat('en-IN', {
@@ -45,6 +44,16 @@ const Cart = () => {
   // Modals & Order confirmation
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [orderComplete, setOrderComplete] = useState(null);
+
+  const deviceQty = items.reduce(
+    (sum, it) => ((it.product_slug || it.productSlug) === 'evoair' ? sum + (it.quantity || 1) : sum),
+    0
+  );
+  const bottleQty = items.reduce(
+    (sum, it) => ((it.product_slug || it.productSlug) === 'evo-bottles' ? sum + (it.quantity || 1) : sum),
+    0
+  );
+  const missingFreeBottles = FREE_BOTTLE_PROMO ? Math.max(0, deviceQty - bottleQty) : 0;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -232,52 +241,14 @@ const Cart = () => {
             <div className="cart-content-grid">
               {/* Left Column: Items */}
               <div className="cart-items-column">
-                {FREE_BOTTLE_PROMO && (() => {
-                  const deviceQty = items.reduce(
-                    (sum, it) =>
-                      it.product_slug === 'evoair' || it.productSlug === 'evoair' || it.id === 'evo-air-device'
-                        ? sum + (it.quantity || 1)
-                        : sum,
-                    0
-                  );
-                  const bottleQty = items.reduce(
-                    (sum, it) =>
-                      it.product_slug === 'evo-bottles' ||
-                      it.productSlug === 'evo-bottles' ||
-                      String(it.id || '').startsWith('evo-bottles')
-                        ? sum + (it.quantity || 1)
-                        : sum,
-                    0
-                  );
-                  const missingFree = deviceQty - bottleQty;
-                  if (missingFree <= 0) return null;
-                  return (
-                    <a
-                      href={getAppUrl('products#evoair')}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        padding: '12px 16px',
-                        marginBottom: '14px',
-                        borderRadius: '12px',
-                        background: 'rgba(66, 252, 255, 0.07)',
-                        border: '1px solid rgba(66, 252, 255, 0.28)',
-                        color: '#f5f5f7',
-                        textDecoration: 'none',
-                        fontSize: '13px',
-                      }}
-                    >
-                      <span>
-                        You have <strong style={{ color: '#42fcff' }}>{missingFree}</strong> complimentary Evo-Bottle shade{missingFree === 1 ? '' : 's'} included with your Evo-Air device.
-                      </span>
-                      <span style={{ color: '#42fcff', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                        Choose shade →
-                      </span>
-                    </a>
-                  );
-                })()}
+                {missingFreeBottles > 0 && (
+                  <a href={getAppUrl('products#evoair')} className="cart-free-shade-banner">
+                    <span>
+                      You have <strong>{missingFreeBottles}</strong> complimentary Evo-Bottle shade{missingFreeBottles === 1 ? '' : 's'} included with your Evo-Air device.
+                    </span>
+                    <span className="cart-free-shade-cta">Choose shade →</span>
+                  </a>
+                )}
                 <div className="cart-items-list">
                   {items.map((item) => {
                     const uniqueKey = `${item.id || item.variant_id || item.variantId}-${item.formula || item.formulaId || 'default'}-${item.shadeCode || item.shade_code || 'default'}`;
