@@ -6,6 +6,7 @@ import CartNavButton from './CartIcon';
 import { AuthNavButton } from './AuthModal';
 import BlackHole from './BlackHole';
 import { NavLogo } from './ButterflyLogo';
+import ShadeFormulaSelector from './ShadeFormulaSelector';
 import evoairRender from '../assets/evoair-render.png';
 import evomixHero from '../assets/evomix-hero.png';
 import evodropsHero from '../assets/evodrops-hero.jpg';
@@ -1082,62 +1083,15 @@ const Products = () => {
                     Formulated for airbrush precision, this liquid blush lays down controlled, even color with every pass.
                   </p>
 
-                  <div className="ed-selector-group">
-                    <div className="ed-section-label">Formula</div>
-                    <div className="ed-formula-row" role="radiogroup" aria-label="Choose formula">
-                      {fillFormulas.map((formula) => {
-                        const isSelected = selectedFormulaId === formula.id;
-                        return (
-                          <button
-                            key={formula.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={isSelected}
-                            className={`ed-formula-btn${isSelected ? ' is-selected' : ''}`}
-                            onClick={() => setSelectedFormulaId(formula.id)}
-                          >
-                            {formula.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="ed-selector-group">
-                    <div className="ed-section-label ed-shade-readout">
-                      <span>Shade</span>
-                      <span className="ed-shade-dash">—</span>
-                      <span className="ed-shade-active-name">
-                        {selectedShade.code} {selectedShade.name}
-                      </span>
-                    </div>
-                    <div className="ed-swatch-row" role="radiogroup" aria-label="Choose shade">
-                      {selectedFormula.shades.map((shade) => {
-                        const isSelected = selectedShade.code === shade.code;
-                        return (
-                          <button
-                            key={shade.code}
-                            type="button"
-                            role="radio"
-                            aria-checked={isSelected}
-                            aria-label={`${shade.code} ${shade.name}`}
-                            className={`ed-swatch-btn${isSelected ? ' is-selected' : ''}`}
-                            style={{ '--swatch': shade.color }}
-                            onClick={() =>
-                              setSelectedShadeByFormula((prev) => ({
-                                ...prev,
-                                [selectedFormulaId]: shade,
-                              }))
-                            }
-                          >
-                            <span className="ed-swatch-tooltip" aria-hidden="true">
-                              {shade.code} {shade.name}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <ShadeFormulaSelector
+                    formulas={fillFormulas}
+                    selectedFormulaId={selectedFormulaId}
+                    selectedShade={selectedShade}
+                    onSelectFormula={setSelectedFormulaId}
+                    onSelectShade={(formulaId, shade) =>
+                      setSelectedShadeByFormula((prev) => ({ ...prev, [formulaId]: shade }))
+                    }
+                  />
 
                   <div className="ed-cta-row">
                     <button
@@ -1370,62 +1324,15 @@ const Products = () => {
                     Liquid pigment tuned for EvoAir&apos;s micro-mist, with a side level window to track every drop.
                   </p>
 
-                  <div className="ed-selector-group">
-                    <div className="ed-section-label">Formula</div>
-                    <div className="ed-formula-row" role="radiogroup" aria-label="Choose formula">
-                      {fillFormulas.map((formula) => {
-                        const isSelected = selectedDropsFormulaId === formula.id;
-                        return (
-                          <button
-                            key={formula.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={isSelected}
-                            className={`ed-formula-btn${isSelected ? ' is-selected' : ''}`}
-                            onClick={() => setSelectedDropsFormulaId(formula.id)}
-                          >
-                            {formula.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="ed-selector-group">
-                    <div className="ed-section-label ed-shade-readout">
-                      <span>Shade</span>
-                      <span className="ed-shade-dash">—</span>
-                      <span className="ed-shade-active-name">
-                        {selectedDropsShade.code} {selectedDropsShade.name}
-                      </span>
-                    </div>
-                    <div className="ed-swatch-row" role="radiogroup" aria-label="Choose shade">
-                      {selectedDropsFormula.shades.map((shade) => {
-                        const isSelected = selectedDropsShade.code === shade.code;
-                        return (
-                          <button
-                            key={shade.code}
-                            type="button"
-                            role="radio"
-                            aria-checked={isSelected}
-                            aria-label={`${shade.code} ${shade.name}`}
-                            className={`ed-swatch-btn${isSelected ? ' is-selected' : ''}`}
-                            style={{ '--swatch': shade.color }}
-                            onClick={() =>
-                              setSelectedDropsShadeByFormula((prev) => ({
-                                ...prev,
-                                [selectedDropsFormulaId]: shade,
-                              }))
-                            }
-                          >
-                            <span className="ed-swatch-tooltip" aria-hidden="true">
-                              {shade.code} {shade.name}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <ShadeFormulaSelector
+                    formulas={fillFormulas}
+                    selectedFormulaId={selectedDropsFormulaId}
+                    selectedShade={selectedDropsShade}
+                    onSelectFormula={setSelectedDropsFormulaId}
+                    onSelectShade={(formulaId, shade) =>
+                      setSelectedDropsShadeByFormula((prev) => ({ ...prev, [formulaId]: shade }))
+                    }
+                  />
 
                   <div className="ed-cta-row">
                     <button
@@ -1509,66 +1416,17 @@ const Products = () => {
                   </p>
 
                   {FREE_BOTTLE_PROMO && (
-                    <>
-                      <div className="ed-selector-group">
-                        <div className="ed-section-label">
-                          Free Evo-Bottle Formula · <span style={{ color: '#42fcff' }}>Included</span>
-                        </div>
-                        <div className="ed-formula-row" role="radiogroup" aria-label="Choose free Evo-Bottle formula">
-                          {fillFormulas.map((formula) => {
-                            const isSelected = selectedDeviceFormulaId === formula.id;
-                            return (
-                              <button
-                                key={formula.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={isSelected}
-                                className={`ed-formula-btn${isSelected ? ' is-selected' : ''}`}
-                                onClick={() => setSelectedDeviceFormulaId(formula.id)}
-                              >
-                                {formula.name}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="ed-selector-group">
-                        <div className="ed-section-label ed-shade-readout">
-                          <span>Free Shade</span>
-                          <span className="ed-shade-dash">—</span>
-                          <span className="ed-shade-active-name">
-                            {selectedDeviceShade.code} {selectedDeviceShade.name}
-                          </span>
-                        </div>
-                        <div className="ed-swatch-row" role="radiogroup" aria-label="Choose free Evo-Bottle shade">
-                          {selectedDeviceFormula.shades.map((shade) => {
-                            const isSelected = selectedDeviceShade.code === shade.code;
-                            return (
-                              <button
-                                key={shade.code}
-                                type="button"
-                                role="radio"
-                                aria-checked={isSelected}
-                                aria-label={`${shade.code} ${shade.name}`}
-                                className={`ed-swatch-btn${isSelected ? ' is-selected' : ''}`}
-                                style={{ '--swatch': shade.color }}
-                                onClick={() =>
-                                  setSelectedDeviceShadeByFormula((prev) => ({
-                                    ...prev,
-                                    [selectedDeviceFormulaId]: shade,
-                                  }))
-                                }
-                              >
-                                <span className="ed-swatch-tooltip" aria-hidden="true">
-                                  {shade.code} {shade.name}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </>
+                    <ShadeFormulaSelector
+                      formulas={fillFormulas}
+                      selectedFormulaId={selectedDeviceFormulaId}
+                      selectedShade={selectedDeviceShade}
+                      formulaLabel={<>Free Evo-Bottle Formula · <span style={{ color: '#42fcff' }}>Included</span></>}
+                      shadeLabel="Free Shade"
+                      onSelectFormula={setSelectedDeviceFormulaId}
+                      onSelectShade={(formulaId, shade) =>
+                        setSelectedDeviceShadeByFormula((prev) => ({ ...prev, [formulaId]: shade }))
+                      }
+                    />
                   )}
 
                   <div className="ed-cta-row">
