@@ -203,7 +203,7 @@ html.lenis, html.lenis body {
 /* ========================================
    Navigation Bar — Luxury Editorial Aesthetic
    ======================================== */
-nav {
+nav:not(.orders-nav):not(.checkout-nav) {
   position: fixed;
   top: 16px;
   left: 50%;
@@ -1650,11 +1650,11 @@ footer {
 
 /* --- Tablet breakpoint (≤968px) --- */
 @media (max-width: 968px) {
-  nav {
+  nav:not(.orders-nav):not(.checkout-nav) {
     height: 76px;
     padding: 0 clamp(16px, 3vw, 28px);
   }
-  nav.scrolled {
+  nav:not(.orders-nav):not(.checkout-nav).scrolled {
     height: 68px;
     padding: 0 clamp(16px, 3vw, 28px);
   }
@@ -1779,7 +1779,7 @@ footer {
 
 /* --- Mobile Editorial Top Bar (≤768px) --- */
 @media (max-width: 768px) {
-  nav,
+  nav:not(.orders-nav):not(.checkout-nav),
   .luxury-nav,
   .ck-nav {
     position: fixed !important;
@@ -1934,7 +1934,7 @@ footer {
 
 /* --- Ultra-compact mobile screens (≤380px) --- */
 @media (max-width: 380px) {
-  nav,
+  nav:not(.orders-nav):not(.checkout-nav),
   .luxury-nav,
   .ck-nav {
     padding: 0 12px !important;
