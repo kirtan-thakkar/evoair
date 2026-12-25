@@ -9053,11 +9053,3 @@ footer.evoluir-flow-controller,
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-
-.reveal-intro-cta {
-  margin-top: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}

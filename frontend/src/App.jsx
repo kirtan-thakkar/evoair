@@ -534,14 +534,6 @@ const MainApp = () => {
               <h2 className="reveal-intro-title" style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(20px)' }}>
                 <ShinyText text="EVOAIR" speed={3} color="#99999c" shineColor="#ffffff" spread={120} />
               </h2>
-              <a
-                href={getAppUrl('products#evoair')}
-                className="btn-primary reveal-intro-cta"
-                onClick={() => saveNavigationSource()}
-                style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(16px)' }}
-              >
-                Shop Evo-Air
-              </a>
               <div className="reveal-intro-subtitle" style={hasRevealPlayed ? {} : { opacity: 0, transform: 'translateY(20px)' }}>
                 DEBUT OF THE STARCAST COLLECTION
               </div>
