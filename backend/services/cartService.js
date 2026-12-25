@@ -255,6 +255,23 @@ export const calculateGuestCart = async (guestItems = []) => {
         fillVariants.find((v) => v.sku?.includes('FILL'));
     }
 
+    if (!match && (itemSlug === 'evo-mix' || item.id === 'evomix' || item.id?.startsWith('evomix'))) {
+      const mixVariants = allVariants.filter((v) => v.product_slug === 'evo-mix');
+      match =
+        mixVariants.find((v) => v.sku === 'EVO-MIX-HEAD') ||
+        mixVariants[0];
+    }
+
+    if (!match && (itemSlug === 'evo-drops' || item.id?.startsWith('evodrops') || item.id === 'evodrops')) {
+      const dropVariants = allVariants.filter((v) => v.product_slug === 'evo-drops');
+      match =
+        (item.formulaId && shade
+          ? dropVariants.find((v) => v.formula?.toLowerCase() === item.formulaId.toLowerCase() && v.shade_code === shade)
+          : null) ||
+        (shade ? dropVariants.find((v) => v.shade_code === shade) : null) ||
+        dropVariants[0];
+    }
+
     if (!match && shade && itemSlug) {
       match = allVariants.find((v) => v.product_slug === itemSlug && v.shade_code === shade);
     }

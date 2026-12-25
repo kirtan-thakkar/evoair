@@ -16,6 +16,8 @@ export const SEED_PRODUCT_IDS = {
   EVOAIR: '00000000-0000-4000-8000-000000000001',
   EVO_FILLS: '00000000-0000-4000-8000-000000000002',
   EVO_BOTTLES: '00000000-0000-4000-8000-000000000003',
+  EVO_MIX: '00000000-0000-4000-8000-000000000004',
+  EVO_DROPS: '00000000-0000-4000-8000-000000000005',
 };
 
 // Foundation Shades (10)
@@ -105,6 +107,42 @@ const seed = async () => {
         set: {
           name: 'Evo-Bottles',
           description: 'Single refillable capsule bottle compatible with your personal formulas.',
+        },
+      });
+
+    // 4. Insert product: EvoMix
+    await db
+      .insert(products)
+      .values({
+        id: SEED_PRODUCT_IDS.EVO_MIX,
+        name: 'EvoMix',
+        slug: 'evo-mix',
+        description: 'Self-refillable head compatible with the Evo-Air device.',
+        is_active: true,
+      })
+      .onConflictDoUpdate({
+        target: products.slug,
+        set: {
+          name: 'EvoMix',
+          description: 'Self-refillable head compatible with the Evo-Air device.',
+        },
+      });
+
+    // 5. Insert product: EvoDrops
+    await db
+      .insert(products)
+      .values({
+        id: SEED_PRODUCT_IDS.EVO_DROPS,
+        name: 'EvoDrops',
+        slug: 'evo-drops',
+        description: 'Concentrated 15 ml pigment drops for custom-blended coverage.',
+        is_active: true,
+      })
+      .onConflictDoUpdate({
+        target: products.slug,
+        set: {
+          name: 'EvoDrops',
+          description: 'Concentrated 15 ml pigment drops for custom-blended coverage.',
         },
       });
 
@@ -289,6 +327,67 @@ const seed = async () => {
       sku: 'EVO-BOTTLE-20',
       price_paise: 179900,
       stock_qty: 50,
+    });
+
+    // ── EvoMix Refillable Head (₹1,500) ──
+    allVariants.push({
+      id: '44444444-4444-4444-8444-000000000001',
+      product_id: SEED_PRODUCT_IDS.EVO_MIX,
+      formula: 'hardware',
+      shade_name: 'Standard Refillable Head',
+      shade_code: 'STD',
+      color_hex: '#111111',
+      sku: 'EVO-MIX-HEAD',
+      price_paise: 150000,
+      stock_qty: 100,
+    });
+
+    // ── EvoDrops Foundation Variants (10 shades, ₹1,500) ──
+    FOUNDATION_SHADES.forEach((s, idx) => {
+      const numStr = String(idx + 1).padStart(2, '0');
+      allVariants.push({
+        id: `55555555-5555-4555-8555-0000000000${numStr}`,
+        product_id: SEED_PRODUCT_IDS.EVO_DROPS,
+        formula: 'foundation',
+        shade_name: s.name,
+        shade_code: s.code,
+        color_hex: s.color,
+        sku: `DROP-FND-${s.code}`,
+        price_paise: 150000,
+        stock_qty: 60,
+      });
+    });
+
+    // ── EvoDrops Blush Variants (5 shades, ₹1,500) ──
+    BLUSH_SHADES.forEach((s, idx) => {
+      const numStr = String(11 + idx).padStart(2, '0');
+      allVariants.push({
+        id: `55555555-5555-4555-8555-0000000000${numStr}`,
+        product_id: SEED_PRODUCT_IDS.EVO_DROPS,
+        formula: 'blush',
+        shade_name: s.name,
+        shade_code: s.code,
+        color_hex: s.color,
+        sku: `DROP-BLUSH-${s.code}`,
+        price_paise: 150000,
+        stock_qty: 50,
+      });
+    });
+
+    // ── EvoDrops Highlighter Variants (5 shades, ₹1,500) ──
+    HIGHLIGHTER_SHADES.forEach((s, idx) => {
+      const numStr = String(21 + idx).padStart(2, '0');
+      allVariants.push({
+        id: `55555555-5555-4555-8555-0000000000${numStr}`,
+        product_id: SEED_PRODUCT_IDS.EVO_DROPS,
+        formula: 'highlighter',
+        shade_name: s.name,
+        shade_code: s.code,
+        color_hex: s.color,
+        sku: `DROP-HL-${s.code}`,
+        price_paise: 150000,
+        stock_qty: 45,
+      });
     });
 
     // Insert or update all variants
