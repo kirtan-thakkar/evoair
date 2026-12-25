@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import newLogo from '../assets/new-logo.png';
 
@@ -57,7 +58,7 @@ export const AuthModal = ({ isOpen, onClose, onSuccess, initialMode = 'login' })
     }
   };
 
-  return (
+  return createPortal(
     <div className="auth-modal-overlay" onClick={onClose}>
       <div className="auth-modal-content" onClick={(e) => e.stopPropagation()}>
         {/* Left Column: Brand Showcase */}
@@ -200,7 +201,8 @@ export const AuthModal = ({ isOpen, onClose, onSuccess, initialMode = 'login' })
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
