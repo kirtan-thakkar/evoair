@@ -9,6 +9,7 @@ import {
   jsonb,
   pgEnum,
   unique,
+  uniqueIndex,
   index,
   check,
 } from 'drizzle-orm/pg-core';
@@ -140,20 +141,29 @@ export const orderItems = pgTable(
 );
 
 // 7. Payments
-export const payments = pgTable('payments', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  order_id: uuid('order_id')
-    .references(() => orders.id)
-    .notNull(),
-  gateway: varchar('gateway', { length: 50 }).default('payu'),
-  transaction_id: varchar('transaction_id', { length: 255 }),
-  gateway_payment_id: varchar('gateway_payment_id', { length: 255 }),
-  razorpay_payment_id: varchar('razorpay_payment_id', { length: 255 }),
-  status: varchar('status', { length: 50 }).notNull(),
-  amount_paise: integer('amount_paise').notNull(),
-  raw_payload: jsonb('raw_payload'),
-  created_at: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-});
+export const payments = pgTable(
+  'payments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    order_id: uuid('order_id')
+      .references(() => orders.id)
+      .notNull(),
+    gateway: varchar('gateway', { length: 50 }).default('payu'),
+    transaction_id: varchar('transaction_id', { length: 255 }),
+    gateway_payment_id: varchar('gateway_payment_id', { length: 255 }),
+    razorpay_payment_id: varchar('razorpay_payment_id', { length: 255 }),
+    status: varchar('status', { length: 50 }).notNull(),
+    amount_paise: integer('amount_paise').notNull(),
+    raw_payload: jsonb('raw_payload'),
+    created_at: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('payments_gateway_payment_id_unique')
+      .on(table.gateway, table.gateway_payment_id)
+      .where(sql`${table.gateway_payment_id} IS NOT NULL`),
+    index('payments_order_id_idx').on(table.order_id),
+  ]
+);
 
 // 8. Shipments
 export const shipments = pgTable('shipments', {

@@ -849,7 +849,7 @@ export const fulfillOrderPayment = async (orderId, paymentRecord = null, existin
 /**
  * Automatically cancels abandoned pending_payment orders older than maxAgeMinutes.
  */
-export const expirePendingOrders = async (maxAgeMinutes = 5) => {
+export const expirePendingOrders = async (maxAgeMinutes = 30) => {
   const cutoff = new Date(Date.now() - maxAgeMinutes * 60 * 1000);
 
   const expired = await db

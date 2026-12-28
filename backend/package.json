@@ -7,6 +7,7 @@
     "test": "vitest run",
     "migrate": "node migrations/run.js",
     "seed": "node db/seed.js",
+    "sync-catalog": "node db/syncCatalog.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {
