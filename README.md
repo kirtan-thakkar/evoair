@@ -6,8 +6,6 @@ A modern e-commerce experience for EvoAir makeup spray, featuring an immersive R
 
 ## Overview
 
-EvoAir is organized as a full-stack application with separate frontend and backend services:
-
 - **Frontend:** React 19, Vite, Three.js, React Three Fiber, animations, and interactive 3D experiences
 - **Backend:** Node.js, Express 5, PostgreSQL, Drizzle ORM, validation, authentication utilities, logging, and security middleware
 - **Database:** PostgreSQL 15, provisioned locally with Docker Compose
