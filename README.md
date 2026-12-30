@@ -44,6 +44,7 @@ Install the following before getting started:
 
 ```bash
 git clone https://github.com/kirtan-thakkar/evoair.git
+
 cd evoair
 ```
 
